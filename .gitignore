@@ -1,0 +1,16 @@
+.local/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+target/
+Cargo.lock
+**/*.rs.bk
+*.tmp
+*.log
+.cache/
+sccache/
+.docker/

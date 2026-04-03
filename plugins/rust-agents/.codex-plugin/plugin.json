@@ -1,0 +1,46 @@
+{
+  "name": "rust-agents",
+  "version": "0.1.0",
+  "description": "Rust-focused Codex plugin with portable skills for specs, README generation, release preparation, mdBook writing, and YAML workflows.",
+  "author": {
+    "name": "bug-ops",
+    "url": "https://github.com/bug-ops"
+  },
+  "homepage": "https://github.com/bug-ops/codex-plugins/tree/main/plugins/rust-agents",
+  "repository": "https://github.com/bug-ops/codex-plugins",
+  "license": "MIT",
+  "keywords": [
+    "rust",
+    "codex",
+    "skills",
+    "readme",
+    "mdbook",
+    "yaml",
+    "release",
+    "spec-driven-development"
+  ],
+  "skills": "./skills-portable/",
+  "interface": {
+    "displayName": "Rust Agents",
+    "shortDescription": "Portable Rust skills for Codex",
+    "longDescription": "Use Rust workflow skills for spec-driven development, release preparation, README generation, mdBook writing, and YAML operations.",
+    "developerName": "bug-ops",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/bug-ops/codex-plugins/tree/main/plugins/rust-agents",
+    "privacyPolicyURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
+    "termsOfServiceURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Create a spec and implementation plan for a Rust feature",
+      "Generate or improve a README for this Rust project",
+      "Prepare a Rust release and update the changelog"
+    ],
+    "brandColor": "#CE422B",
+    "composerIcon": "./assets/rust-agents.svg",
+    "logo": "./assets/rust-agents.svg",
+    "screenshots": []
+  }
+}
