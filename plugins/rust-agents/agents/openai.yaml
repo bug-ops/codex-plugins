@@ -1,0 +1,6 @@
+interface:
+  display_name: "Rust Agents"
+  short_description: "Rust specialist agents and team workflows"
+  icon_small: "./assets/rust-agents.svg"
+  icon_large: "./assets/rust-agents.svg"
+  default_prompt: "Use the Rust specialist agents for architecture, implementation, testing, review, debugging, and team orchestration."

@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](./.codex-plugin/plugin.json)
 [![Plugin path](https://img.shields.io/badge/plugin-local%20marketplace-blue)](../../.agents/plugins/marketplace.json)
 
-Rust-focused Codex plugin that packages portable skills for specification work, README authoring, release preparation, mdBook writing, and YAML workflows.
+Rust-focused Codex plugin that packages specialist Rust agents together with portable workflow skills for specification work, README authoring, release preparation, mdBook writing, and YAML workflows.
 
 ![Rust Agents logo](assets/rust-agents.svg)
 
@@ -17,6 +17,7 @@ The plugin ships these portable skills from `skills-portable/`:
 | `fast-yaml` | Validate, format, lint, and convert YAML |
 | `mdbook-tech-writer` | Create and maintain mdBook documentation |
 | `readme-generator` | Generate or improve project READMEs |
+| `rust-agent-handoff` | Persist structured handoffs between implementation phases or subagents |
 | `rust-release` | Prepare Rust releases and update changelogs |
 | `sdd` | Run spec-driven development workflows |
 
@@ -26,15 +27,16 @@ The plugin ships these portable skills from `skills-portable/`:
 ## Install from the local marketplace
 
 1. Clone `bug-ops/codex-plugins`.
-2. Open the local marketplace file at `./.agents/plugins/marketplace.json` from the repository root.
-3. Install the `rust-agents` entry, which resolves to `./plugins/rust-agents`.
+2. Open Codex on the repository root.
+3. Trust the project when prompted.
+4. Install the `rust-agents` entry from the `bug-ops Codex` marketplace.
 
 > [!IMPORTANT]
-> Version `0.1.0` is distributed as a local plugin entry. It is not published to a remote marketplace.
+> Version `0.1.0` is currently distributed as a local plugin entry for development and testing.
 
 ## Use the plugin
 
-After installation, invoke the packaged skills in Codex with prompts such as:
+After installation, use the packaged skills in Codex with prompts such as:
 
 ```text
 Create a spec and implementation plan for a Rust feature
@@ -43,18 +45,37 @@ Prepare a Rust release and update the changelog
 Validate this YAML file with fast-yaml
 ```
 
+## Included agents
+
+The plugin also ships Rust specialist agent instructions in `agents/`:
+
+- `rust-architect`
+- `rust-developer`
+- `rust-testing-engineer`
+- `rust-performance-engineer`
+- `rust-security-maintenance`
+- `rust-code-reviewer`
+- `rust-cicd-devops`
+- `rust-debugger`
+- `rust-critic`
+- `rust-teamlead`
+- `sdd`
+
+These files were copied from the original `rust-code/agents/` set and reshaped into a Codex plugin `agents/` directory instead of being misrepresented as skills.
+
+## Team workflow support
+
+The package keeps `rust-agent-handoff` as a workflow skill because it is genuinely a reusable handoff protocol rather than an agent persona.
+
 ## Package layout
 
 | Path | Purpose |
 |------|---------|
 | `.codex-plugin/plugin.json` | Plugin manifest and UI metadata |
+| `agents/` | Specialist and orchestration agent instructions |
 | `assets/rust-agents.svg` | Plugin icon and logo |
 | `skills-portable/` | Self-contained skill definitions and references |
 | `CHANGELOG.md` | Plugin release notes |
-
-## Scope for v0.1.0
-
-The first Codex version intentionally excludes `rust-team` and `rust-agent-handoff` because those workflows depend on Claude-specific orchestration patterns and need direct Codex adaptation before they are shipped here.
 
 ## Contributing
 

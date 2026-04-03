@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added `agents/` directory with copied Rust specialist and orchestration agent instructions
+- Added `rust-agent-handoff` as the retained workflow skill for staged work and subagent handoffs
+
 ### Changed
 - Expanded the repository root README with marketplace usage and repository structure
-- Rewrote the `rust-agents` plugin README with installation, usage, package layout, and scope details
+- Rewrote the `rust-agents` plugin README to document the agents-based layout and retained workflow skills
 
 ## [0.1.0] - 2026-04-03
 

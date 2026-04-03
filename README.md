@@ -11,7 +11,7 @@ The repository currently ships one installable plugin:
 
 | Plugin | Path | Purpose |
 |--------|------|---------|
-| `rust-agents` | `plugins/rust-agents` | Portable Rust workflows for specs, README generation, release prep, mdBook writing, and YAML tasks |
+| `rust-agents` | `plugins/rust-agents` | Portable Rust workflows plus Rust specialist agents for architecture, implementation, review, debugging, and orchestration |
 
 See [the Rust Agents plugin README](plugins/rust-agents/README.md) for installation and usage details.
 
@@ -21,13 +21,15 @@ See [the Rust Agents plugin README](plugins/rust-agents/README.md) for installat
 |------|---------|
 | `.agents/plugins/marketplace.json` | Local marketplace definition for Codex |
 | `plugins/rust-agents/.codex-plugin/plugin.json` | Plugin manifest consumed by Codex |
+| `plugins/rust-agents/agents/` | Rust specialist agent instructions shipped with the plugin |
 | `plugins/rust-agents/skills-portable/` | Self-contained skill bundle shipped with the plugin |
 
 ## Use the local marketplace
 
 1. Clone the repository.
-2. Point Codex at `.agents/plugins/marketplace.json`.
-3. Install `rust-agents` from the local marketplace entry.
+2. Open Codex on the repository root.
+3. Trust the project when prompted.
+4. Install `rust-agents` from the `bug-ops Codex` marketplace entry.
 
 > [!NOTE]
 > The marketplace currently exposes a local source path, so installation is intended for local development and testing workflows.
