@@ -1,29 +1,41 @@
-# Codex Plugins
+# Codex plugins
 
-A curated collection of plugins for Codex.
+[![License](https://img.shields.io/badge/license-MIT-green)](plugins/rust-agents/.codex-plugin/plugin.json)
+[![Repository](https://img.shields.io/badge/repository-bug--ops%2Fcodex--plugins-blue)](https://github.com/bug-ops/codex-plugins)
+
+Codex plugin monorepo for portable developer workflows, starting with a Rust-focused plugin bundle.
 
 ## Available plugins
 
-### Rust Agents (`plugins/rust-agents`)
+The repository currently ships one installable plugin:
 
-A Rust-focused Codex plugin built from the patterns and content originally developed in the `claude-plugins` repository.
+| Plugin | Path | Purpose |
+|--------|------|---------|
+| `rust-agents` | `plugins/rust-agents` | Portable Rust workflows for specs, README generation, release prep, mdBook writing, and YAML tasks |
 
-Included portable skills:
-- `fast-yaml`
-- `mdbook-tech-writer`
-- `readme-generator`
-- `rust-release`
-- `sdd`
+See [the Rust Agents plugin README](plugins/rust-agents/README.md) for installation and usage details.
 
-## Marketplace
+## Repository layout
 
-This repository includes a Codex marketplace file at `.agents/plugins/marketplace.json`.
+| Path | Purpose |
+|------|---------|
+| `.agents/plugins/marketplace.json` | Local marketplace definition for Codex |
+| `plugins/rust-agents/.codex-plugin/plugin.json` | Plugin manifest consumed by Codex |
+| `plugins/rust-agents/skills-portable/` | Self-contained skill bundle shipped with the plugin |
 
-Current entries:
-- `rust-agents` -> `./plugins/rust-agents`
+## Use the local marketplace
 
-## Development notes
+1. Clone the repository.
+2. Point Codex at `.agents/plugins/marketplace.json`.
+3. Install `rust-agents` from the local marketplace entry.
 
-- This repository is dedicated to Codex plugins only.
-- Claude-specific plugin metadata and marketplace files are intentionally not included here.
-- Plugin documentation and changelogs live with each plugin package.
+> [!NOTE]
+> The marketplace currently exposes a local source path, so installation is intended for local development and testing workflows.
+
+## Development
+
+This repository only contains Codex plugin assets and supporting metadata. Plugin-specific documentation and release notes live with each plugin package.
+
+## License
+
+This repository is licensed under MIT, as declared by the shipped plugin manifest.
