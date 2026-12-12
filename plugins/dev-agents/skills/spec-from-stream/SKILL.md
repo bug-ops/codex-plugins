@@ -27,8 +27,7 @@ Read the reference files relevant to the requested output:
 | **SRS** | ISO/IEC/IEEE 29148:2018 | HOW it works (functional spec, interfaces, verification) | `SRS-{slug}-{date}.md` |
 | **NFR** | ISO/IEC 25010:2011 | Quality attributes (performance, security, reliability...) | `NFR-{slug}-{date}.md` |
 
-Default output: BRD only. Generate SRS and/or NFR when explicitly requested or when
-the project complexity warrants it (suggest to the user if appropriate).
+When the caller specifies outputs, generate only those artifacts. For open-ended business discovery, start with a BRD. Use established project Markdown conventions and load the vault template only for a requested vault.
 
 ## Workflow
 
@@ -75,8 +74,7 @@ Present the user with a summary of what you understood:
 3. List YELLOW sections with your assumptions
 4. List RED sections as gaps that need input
 
-Then immediately ask the **first** gap-filling question — pick the highest-priority RED gap
-according to the Question Priority order in Phase 4.
+If a decision is needed to produce a useful artifact, ask about the highest-priority gap. Otherwise proceed from the supplied context and record material uncertainties. Skip the interview in non-interactive runs.
 
 ### Phase 4: Guided Gap-Filling
 
@@ -116,7 +114,7 @@ Generate the BRD when one of these conditions is met:
 2. User sends a stop signal
 3. User explicitly asks to generate the document
 
-Read `references/brd-template.md` and generate the document following its structure exactly.
+Read [BRD template](references/brd-template.md) when this phase is requested. Use the sections that fit the task.
 
 If RED sections remain unresolved, convert them into specific open questions
 inside the `> [!question]` callout — never leave template placeholders.
@@ -154,7 +152,7 @@ Read the corresponding reference templates before generating:
 
 #### Cross-Linking
 
-All documents MUST be interlinked:
+Link related documents when the requested output includes several artifacts.
 
 - BRD `related:` includes `"[[SRS-{slug}-{date}]]"` and `"[[NFR-{slug}-{date}]]"`
 - SRS References section links to BRD and NFR

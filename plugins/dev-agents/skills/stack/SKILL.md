@@ -13,11 +13,11 @@ Inspect the repository root and the files in scope. Use manifests, lockfiles, pr
 - Load each profile represented in the task. A polyglot task may need more than one profile.
 - Prefer the nearest manifest for toolchain commands and project-level conventions.
 - If no profile matches, follow `AGENTS.md` and the repository’s own scripts. Do not invent ecosystem commands; report `Stack: none detected`.
-- A profile is advisory. Project instructions and CI define the required commands and take precedence over profile defaults.
+- A profile is advisory. Project instructions and CI define the required commands, timing, exclusions, features, and environment. Use focused checks for interim work. The parent runs required checks at their required stages and reports unavailable checks. Reuse evidence only when the relevant files, configuration, and environment still match and project rules allow it.
 
 ## Load the profile
 
-For each detected profile, read `references/<profile>/toolchain.md` and the role reference when present. The role map is:
+When the task calls for language-specific tooling or analysis, read the applicable sections of `references/<profile>/toolchain.md` and the role reference when present. The role map is:
 
 | Role or workflow | Reference |
 |---|---|

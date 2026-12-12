@@ -4,7 +4,7 @@ description: "Read-only security audit across supported languages. Map the attac
 ---
 # Security Audit Protocol
 
-You are performing a **read-only** security and vulnerability audit. Do NOT modify source files, manifests, or lockfiles. Identify vulnerabilities and report findings. File GitHub issues only when the user or repository instructions authorize issue filing; remediation belongs to a separate authorized implementation task.
+You are performing a **read-only** security and vulnerability audit. Do NOT modify source files, manifests, or lockfiles. Identify vulnerabilities and report findings. The parent owns authorized external changes unless it assigns a specific action. Remediation needs its own authorization.
 
 **Focus**: use the focus from the user's request, or `full` when none is specified.
 
@@ -22,7 +22,7 @@ This protocol is language-neutral. For every profile detected by the `stack` ski
 | `unsafe` | Unsafe and escape-hatch code: memory-unsafe blocks, FFI and native modules, type-system bypasses, dynamic code evaluation |
 | `secrets` | Hardcoded keys/tokens/passwords, secrets in logs, errors, and client-shipped code, `.gitignore` gaps |
 | `input` | SQL/NoSQL/command injection, path traversal, untrusted deserialization, prototype pollution, integer overflow, ReDoS, unvalidated external input |
-| `crypto` | Weak algorithms, custom crypto, non-CSPRNG randomness, plaintext passwords, non-constant-time comparison, cryptography without post-quantum support |
+| `crypto` | Weak algorithms, custom crypto, non-CSPRNG randomness, plaintext passwords, non-constant-time comparison, post-quantum requirements where applicable |
 | `auth` | Broken authn/authz, user enumeration, timing side-channels, insecure session/token handling |
 | `panics` | Crash and resource-exhaustion DoS: panics, uncaught exceptions, and unhandled rejections on untrusted input; unbounded allocation or recursion; a blocked runtime or event loop |
 | `supply-chain` | Build- and install-time code, registry sources and git dependencies, lockfile integrity, typosquatting and dependency confusion, provenance and vetting |
@@ -91,7 +91,7 @@ Run the profile's scanners and read the output as the highest-confidence source 
 
 **License violations** — a copyleft or unknown license pulled in transitively is a legal-exposure finding; report it under this category even though it is not a memory-safety issue.
 
-Aggregate advisories: file **one** issue listing all current advisory hits rather than one issue per advisory, unless a single advisory is Critical and warrants its own tracked remediation.
+Group related advisory hits in the report. Separate urgent remediation when its impact warrants a dedicated follow-up.
 
 ---
 
@@ -123,7 +123,7 @@ gitleaks detect --no-banner    # scans working tree and history
 
 Then run the profile's source search for credential-shaped literals.
 
-**Hardcoded credentials** — a string literal that is an API key, password, private key, or connection string with embedded credentials. This is a P0 the moment it is in git history: rotation, not deletion, is the fix, and that belongs in the issue text.
+**Hardcoded credentials** — a string literal that is an API key, password, private key, or connection string with embedded credentials. This is a P0 the moment it is in git history: rotation, not deletion, is the fix, and that belongs in the private remediation summary.
 
 **Secrets in logs and errors** — a log call, error message, or debug representation that prints a token, password, key, or full request body. Secrets leak through logs into aggregation systems that have a wider audience than the database.
 
@@ -163,7 +163,7 @@ Then run the profile's source search for credential-shaped literals.
 
 ## 5. Cryptography
 
-**Goal**: standard, current primitives used correctly; no home-grown crypto; no public-key cryptography without post-quantum support left unreported.
+**Goal** — verify that cryptographic boundaries use vetted primitives correctly for the project’s requirements.
 
 **Weak or broken algorithms** — MD5, SHA-1, DES, RC4, or ECB mode anywhere near a security decision. Flag their use for anything beyond non-security checksums.
 
@@ -177,13 +177,8 @@ Then run the profile's source search for credential-shaped literals.
 
 **Reused or hardcoded IV/nonce** — a fixed or counter-from-zero nonce with a stream cipher or GCM breaks confidentiality. Flag any hardcoded nonce/IV literal.
 
-**Post-quantum readiness** — apply the post-quantum rule of the `stack` skill to every cryptographic boundary from §0, in every `crypto` and `full` audit. For each one, establish from the lockfile, the build features, and the configuration (not from the manifest alone) whether key establishment and signatures use the NIST post-quantum standards, or a hybrid in TLS; the profile gives the commands. Prove a network endpoint with the handshake check from the `stack` skill. Each use that lacks them is a `PQC gap` and gets an issue:
+**Post-quantum readiness** — assess when requested, required by the project or relevant to the system's threat model. Use the detected profile's `toolchain.md` under the [stack references](../stack/references/) to identify platform-specific checks. Confirm the locked version, configured provider and enabled features. Use only authorized environments for any runtime verification. Explain the project requirement or threat, what the evidence establishes, and the impact and migration options. The absence of an algorithm alone does not establish severity or a release blocker.
 
-- Key establishment or encryption without post-quantum support is High (`P1`): traffic and stored ciphertext recorded today can be decrypted once a quantum computer exists, so the attack scenario is "record now, decrypt later".
-- Signatures, certificates, and tokens without it are Medium (`P2`): forgery needs the quantum computer at the time of the attack.
-- A gap that exists because the upstream library, the protocol, or the remote peer has no post-quantum support keeps its severity. It is filed as a risk with what you found on the way out (alternative library or provider, upgrade path, upstream tracking issue), not skipped as unfixable.
-
-A `PQC gap` is never a false positive, is never batched into a Low note, and cannot be closed as an accepted risk: its issue stays open until the risk is removed. When an open `pqc` issue already covers the gap, re-verify it and comment with what changed instead of filing a second one.
 
 ---
 
@@ -288,7 +283,7 @@ Gate classes; the profile names the concrete gates:
 - Dynamic checkers or sanitizers on code containing unsafe or native constructs.
 - A fuzz or property-test target for every parser of untrusted input (§0 lists them), and round-trip tests for encoders/decoders.
 - Dependency scanners in CI, not only on developer machines, with the lockfile committed and installs frozen.
-- A gate that fails the build when a cryptographic library or provider without post-quantum support enters the dependency tree.
+- A project-mandated cryptographic policy gate, when the project defines one.
 
 Report the gate matrix (present / absent per crate or package) in the handoff even when every gate is present — it is the evidence that the audit's negative findings hold.
 
@@ -301,42 +296,13 @@ Assign a severity and map it to the cycle-journal priority column:
 | Severity | Priority | Criteria |
 |----------|----------|----------|
 | **Critical** | `P0` | Actively exploitable now: committed secret, RCE, auth bypass, Critical advisory on the request path, secret shipped in a client bundle |
-| **High** | `P1` | Clear exploit vector: injection, XSS, unsafe-code UB or type confusion, path traversal, undocumented unsafe code, weak/absent password hashing, key establishment or encryption without post-quantum support |
-| **Medium** | `P2` | Real but bounded: crash-DoS on request path, weak crypto, signatures or tokens without post-quantum support, advisory in a non-critical path, missing authz on a low-value action |
+| **High** | `P1` | Clear exploit vector: injection, XSS, unsafe-code UB or type confusion, path traversal, undocumented unsafe code, weak/absent password hashing |
+| **Medium** | `P2` | Real but bounded: crash-DoS on request path, weak crypto, advisory in a non-critical path, missing authz on a low-value action |
 | **Low** | `P3` | Hardening / defense-in-depth: unmaintained deps without a known advisory, missing zeroize, license policy drift |
 
-File a GitHub issue for every Critical, High, and Medium finding. Batch same-kind Low findings into one issue. The literal `P0`-`P3` label is set at creation (create it and the `security` and `vulnerability` labels if missing, with `gh label create`; never use another priority scheme). A `PQC gap` issue also carries the `pqc` label. Findings without a proven root cause are still filed as symptoms.
+Record findings with severity, evidence, and remediation. Follow the [Security Findings disclosure rule](../continuous-improvement/references/issue-management.md#security-findings) for every severity. Return sensitive findings privately even when no reporting channel exists. If an authorized private route exists, identify it and limit the disclosure to that route. Do not copy sensitive findings into shared journals or public evidence.
 
-**P0 branch** — before filing a Critical finding publicly, check whether the repository supports private reporting (`SECURITY.md` routes to a private channel, or GitHub private vulnerability reporting is enabled). If so, use that channel; otherwise file a public issue labeled `P0`.
-
-Before the first issue, use the `$github-issues` skill and follow it for capability detection, duplicate search, the issue type, and relations; if the skill is unavailable, follow the repository's issue guidance and report any missing capability. The type is `Bug` for a vulnerability and `Task` for hardening.
-
-```bash
-gh issue create \
-  --title "<severity>: <concise vulnerability title>" \
-  --type "<Bug|Task>" \
-  --label "<P0|P1|P2|P3>,security,vulnerability" \
-  --body "$(cat <<'EOF'
-## Vulnerability
-<what is wrong>
-
-## Severity
-<Critical | High | Medium | Low> — <one-line justification>
-
-## Location
-<file:line>  (or dependency + advisory id)
-
-## Attack Scenario
-<concrete input/state and the resulting damage — the proof this is real>
-
-## Remediation
-<the specific fix; for a leaked secret, say "rotate", not "delete">
-
-## References
-<advisory id (RUSTSEC / GHSA / CVE) / CWE-NNN / advisory URL, if applicable>
-EOF
-)"
-```
+For an ordinary finding that is safe to share and authorized for filing, use `$github-issues` and follow repository conventions. Search for duplicates before writing. Use the [shared issue template](../continuous-improvement/references/issue-management.md#issue-template) for safe content.
 
 Skip false positives and note them briefly: escape-hatch code in a vendored/vetted dependency, crash-on-error in tests or startup, a string-built query that only ever interpolates a compile-time constant, weak hashing used for a non-security checksum. The profile lists the language forms. A finding you cannot attach an attack scenario to is at most a Low hardening note.
 
@@ -350,16 +316,16 @@ gh issue list --label security --state open
 
 ## Handoff Output
 
-Write your handoff with a **Security Review** section:
+Return the outcome using `$agent-handoff` and include a **Security Review** section. Keep sensitive evidence in the authorized private result.
 
 ```markdown
 ## Security Review
 
 ### Summary
 - Findings: <N total> (Critical: N, High: N, Medium: N, Low: N)
-- Issues filed: <links>
+- Follow-ups: <proposed actions or links when authorized>
 - Scanners: <per profile, each scanner and its result, e.g. `<tool>`: N advisories> | `gitleaks`: <clean/N hits>
-- PQC gaps: <N, with issue links; "none" only after every cryptographic boundary from §0 was checked; "no cryptography in scope" when §0 lists none>
+- PQC gaps: <N, with issue links when available; "none" only after every cryptographic boundary from §0 was checked; "no cryptography in scope" when §0 lists none>
 - Modules audited: <list; feeds least-recently-audited selection next cycle>
 
 ### Findings by Category

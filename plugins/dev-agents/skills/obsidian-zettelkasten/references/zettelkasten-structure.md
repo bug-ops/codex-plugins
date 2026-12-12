@@ -45,7 +45,7 @@ source: "team standup"
 
 Summaries of a specific source (book, article, documentation, codebase). One note per source.
 
-```yaml
+```markdown
 ---
 aliases:
   - Clean Architecture
@@ -85,7 +85,7 @@ Rules:
 
 Your processed understanding of a concept. Written in your own words. The core of the Zettelkasten.
 
-```yaml
+```markdown
 ---
 aliases:
   - DIP
@@ -136,7 +136,7 @@ See [[rust-trait-patterns]] for implementation details.
 
 Index notes that organize related permanent notes into navigable clusters. MOCs replace traditional folder hierarchies.
 
-```yaml
+```markdown
 ---
 aliases:
   - SOLID Overview
@@ -290,7 +290,7 @@ Create templates for each note type to enforce consistent structure:
 
 **Concept template** (`tpl-concept.md`):
 
-```yaml
+```markdown
 ---
 aliases: []
 tags: []
@@ -320,7 +320,7 @@ status: permanent
 
 **Literature template** (`tpl-reference.md`):
 
-```yaml
+```markdown
 ---
 aliases: []
 tags:
@@ -349,7 +349,7 @@ status: literature
 
 **ADR template** (`tpl-adr.md`):
 
-```yaml
+```markdown
 ---
 aliases: []
 tags:

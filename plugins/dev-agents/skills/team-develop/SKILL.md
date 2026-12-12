@@ -19,7 +19,8 @@ Use this workflow for implementation tasks that benefit from explicit planning o
 - For complex changes, ask Codex to delegate independent, read-only exploration or review to named project agents in `.codex/agents/`.
 - Turn the agreed scope into tasks with clear ownership and outcomes. Parallelize investigation; assign write work to non-overlapping files or execute it sequentially.
 - Keep the parent responsible for shared interfaces, integrating changes, resolving conflicts, and the final verification.
-- Use `$agent-handoff` when a structured report or durable transfer between phases is needed.
+- Follow [Task Loop](references/task-loop.md) for implementation from an existing ordered task list.
+- Collect results in the current session. Use `$agent-handoff` for a structured report or when the project or caller requires a durable handoff. Keep execution status separate from any review verdict.
 
 ## 3. Implement
 
@@ -30,7 +31,7 @@ Use this workflow for implementation tasks that benefit from explicit planning o
 
 ## 4. Verify
 
-- Run the commands required by `AGENTS.md`, CI, and the relevant `toolchain.md` profile.
+- Run the checks required by `AGENTS.md` and CI at the specified stages. Use the relevant profile as a default. Delegate focused checks and verify the integrated change in the parent.
 - For each check, report whether it passed, failed, or was not run. Include the reason when a check could not run.
 - Review the integrated diff for accidental changes, stale references, and missing documentation.
 

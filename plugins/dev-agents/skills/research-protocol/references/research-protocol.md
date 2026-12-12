@@ -2,9 +2,11 @@
 
 Applies to research sessions inside a continuous-improvement cycle and to standalone sessions. Language-specific commands, registries, advisory databases, and package health signals come from the stack profile's `researcher.md` for each detected profile ([`../../stack/references/<profile>/researcher.md`](../../stack/references/) relative to this file). Findings and positive results go to the handoff inside a CI cycle (the orchestrator writes the journal), otherwise to the standalone journal per [Testing Methodology](../../live-testing/references/testing-methodology.md#journal).
 
+Filing, comments, labels and other remote changes below apply only to the assigned action under the [shared ownership rule](../../continuous-improvement/references/issue-management.md#ownership-and-authorization). In report-only work, record the evidence and proposed action locally. Follow the [security disclosure rule](../../continuous-improvement/references/issue-management.md#security-findings) for sensitive findings. Only the assigned writer edits a shared journal, playbook or notes file.
+
 ## Delta Check on Unchanged HEAD
 
-Dependency and parity state does not accumulate untested surface the way code does. When HEAD is unchanged since the last session, run a delta check only: new advisories, new releases of key dependencies and reference projects, new activity since the dates in `competitive-parity.md`, and upstream progress on every open `pqc` issue. Do not widen scope or repeat earlier scans.
+Dependency and parity state does not accumulate untested surface the way code does. When the audit revision and clean working-tree scope are unchanged, run a delta check only: new advisories, new releases of key dependencies and reference projects, new activity since the dates in `competitive-parity.md`, and upstream progress on every open `pqc` issue. Do not widen scope or repeat earlier scans.
 
 ## Research & Innovation
 
@@ -75,14 +77,11 @@ Monitor changelogs for breaking changes in key dependencies. When a key dep rele
 
 ## Post-Quantum Readiness
 
-The post-quantum rule of the `stack` skill, applied to the dependency tree. It runs in every session; on an unchanged HEAD only steps 4 and 5 run.
+Assess readiness when the audit scope or the project's requirements call for it. The detected profile's `toolchain.md` under the [stack references](../../stack/references/) identifies relevant platform checks.
 
-1. **Inventory** — list every direct and transitive dependency that provides cryptography (TLS stacks and their providers, key-exchange, signature, token, certificate, and encryption libraries) with its locked version and enabled features. The profile's `toolchain.md` section **Post-Quantum Cryptography** has the commands.
-2. **Classify** — for each one: post-quantum support present and enabled, present but not enabled (a feature flag, a provider, a runtime version), or absent. Take the answer from the changelog and docs of the locked version, not from memory.
-3. **Research the way out** for every dependency that is not "present and enabled": the version or feature that adds support, an alternative library or provider that has it, or the upstream tracking issue when nothing exists yet. Note the migration cost (breaking changes, version-floor raise, platform limits).
-4. **File or update** — one `pqc` issue per gap. Search first (`gh issue list --label pqc --state open`); when the gap is already filed, comment with what changed since the last check. The body states what and where, why post-quantum support is unavailable, the impact, and the findings of step 3 with links. Labels: priority, `security`, `pqc`. Priority is `P1` when key establishment or encryption is affected and `P2` for signatures and tokens, as in `security-audit`. The gap is filed also when no fix exists upstream.
-5. **Follow up** — for each open `pqc` issue, re-check the upstream tracking issue and the latest release. When support has shipped, comment with the upgrade path and say that the fix can now be applied. Never close the issue yourself: it closes with the change that removes the risk.
-6. Report the inventory size, the gaps, and the issue links in the handoff, also when there are none (`PQC gaps: none, N cryptographic dependencies checked`).
+1. Inventory the in-scope providers and dependencies with locked versions and enabled features. Verify support and configuration from current official references and local evidence.
+2. State whether the relevant requirement is met, unmet or unverified. Describe practical exposure, assumptions and compatibility constraints. Avoid assigning severity or proposing a migration solely because a dependency lacks support.
+3. Record feasible next steps and existing tracking when available. When the clean scope remains unchanged, focus on new upstream information and unresolved items. Follow the shared authorization and privacy rules for any remote update.
 
 ## Dependency Functionality Coverage
 
@@ -169,4 +168,4 @@ Find vulnerability classes before they are reported against this project by watc
 3. Map the class onto this project's own pipeline: does an existing validation already close the vector?
 4. Confirm with an existing regression test or a live scenario (helper scripts under `.local/testing/`) that reproduces the analogous attack; never assume coverage from a description.
 5. Protected: record the mitigation in the journal; if no regression test covers it, file a `testing-infra` issue for one, citing the CVE or GHSA id (sessions are read-only — never add the test yourself).
-6. Unprotected: file a P0 security issue per Security Findings in [Issue Management](../../continuous-improvement/references/issue-management.md#security-findings).
+6. Unprotected: assess the exposure and route the result under Security Findings in [Issue Management](../../continuous-improvement/references/issue-management.md#security-findings).

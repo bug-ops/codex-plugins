@@ -58,7 +58,7 @@ fy parse --stats config.yaml
 
 ### `format` - Format YAML Files
 
-**Comment safety:** `fy format` strips YAML comments. On one file it refuses (exit 1) unless `--strip-comments` is passed; with a directory, glob, or several files it strips them silently and exits 0 (fy 0.6.1). Format one file per call; the batch `format` examples in this file are only for files without comments. See the SKILL's Comment Safety section.
+**Comment safety:** fy 0.8.0 refuses commented inputs unless `--strip-comments` is passed. Batch formatting may update other inputs before reporting failure. Older releases such as fy 0.6.1 can strip comments silently in batch mode. Format one file per call and lint commented files.
 
 Formats YAML files according to standard conventions with configurable indentation and line width.
 
@@ -72,7 +72,6 @@ fy format [OPTIONS] [PATHS]...
 |--------|-------------|---------|
 | `-i, --in-place` | Modify files in-place | false |
 | `--indent <N>` | Indentation spaces | 2 |
-| `--width <N>` | Maximum line width | 80 |
 | `-j, --jobs <N>` | Parallel workers (batch mode) | CPU cores |
 | `-n, --dry-run` | Show what would change without modifying files | false |
 | `--include <PATTERN>` | Include only files matching glob (repeatable) | all YAML |
@@ -81,7 +80,7 @@ fy format [OPTIONS] [PATHS]...
 | `--strip-comments` | Allow formatting files that contain comments (they are stripped) | false |
 | `--stdin-files` | Read file paths from stdin, one per line | false |
 
-There is no check mode: `fy format --check` fails with a usage error (exit 2), and `fy format -n` exits 0 even when files would change.
+Use `fy format -n` for a read-only formatting check. In fy 0.8.0, the exit status is 0 for unchanged, 5 for would change, and 1 for an input failure. `--check` is not a supported flag. Use `fy parse` for syntax and `fy lint` for diagnostics.
 
 **Examples:**
 
@@ -104,7 +103,7 @@ fy format -i "**/*.yaml"
 # Parallel processing (8 workers)
 fy format -i -j 8 project/
 
-# Preview changes without modifying files (exit 0 either way)
+# Preview without modifying files
 fy format -n src/
 ```
 
@@ -130,7 +129,8 @@ fy format -i -j 8 .
 **Exit Codes:**
 
 - `0` - Success
-- `1` - Formatting error, file not found, or a single file with comments refused without `--strip-comments`
+- `1` - Formatting error, file not found, or comments refused without `--strip-comments`
+- `5` - Dry run found a formatting change (fy 0.8.0)
 - `2` - Usage error (unknown argument)
 
 ### `lint` - Validate with Diagnostics
@@ -230,7 +230,7 @@ fy convert [OPTIONS] <TO> [FILE]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--pretty [true\|false]` | Pretty-print output | true |
+| `--no-pretty` | Emit compact JSON | Pretty JSON |
 | `-i, --in-place` | Edit file in-place | false |
 | `-o, --output <FILE>` | Write to file instead of stdout | stdout |
 
@@ -243,7 +243,7 @@ fy convert [OPTIONS] <TO> [FILE]
 fy convert json config.yaml
 
 # Compact JSON (no whitespace)
-fy convert json --pretty false config.yaml
+fy convert json --no-pretty config.yaml
 
 # Convert and save
 fy convert json config.yaml > config.json
@@ -330,7 +330,7 @@ name: doc2
 
 ## Glob Patterns
 
-**Comment safety:** `fy format` strips YAML comments. On one file it refuses (exit 1) unless `--strip-comments` is passed; with a directory, glob, or several files it strips them silently and exits 0 (fy 0.6.1). Format one file per call; the batch `format` examples in this file are only for files without comments. See the SKILL's Comment Safety section.
+See [Comment Safety](../SKILL.md#comment-safety-mandatory) before using the formatter.
 
 fast-yaml supports standard glob patterns:
 
@@ -416,7 +416,7 @@ yaml-validation:
 # .git/hooks/pre-commit
 
 # Format YAML files
-# One file per call: batch mode strips comments silently and exits 0
+# Format one file per call to isolate failures
 for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(yaml|yml)$'); do
   fy format -i "$f" || exit 1   # refuses (exit 1) when the file has comments
 done
@@ -430,7 +430,7 @@ fy lint $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(yaml|yml
 
 ## Performance Tuning
 
-**Comment safety:** `fy format` strips YAML comments. On one file it refuses (exit 1) unless `--strip-comments` is passed; with a directory, glob, or several files it strips them silently and exits 0 (fy 0.6.1). Format one file per call; the batch `format` examples in this file are only for files without comments. See the SKILL's Comment Safety section.
+See [Comment Safety](../SKILL.md#comment-safety-mandatory) before using the formatter.
 
 ### Optimal Worker Count
 

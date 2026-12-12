@@ -6,7 +6,7 @@ description: "Initialize a Rust, TypeScript, Python, Luau/Lua, or polyglot proje
 
 Scaffold local working directories, testing knowledge, project rule templates, and a Codex-discoverable `verify` skill. Works for Rust (`Cargo.toml`), TypeScript/JavaScript (`package.json`, `tsconfig.json`), Python (`pyproject.toml`, `setup.py`, `requirements.txt`, `Pipfile`), Luau/Lua (Rojo, Wally, pesde, rockspec), and polyglot repositories.
 
-Use `--force` only when the user asks to regenerate an existing verify skill or project instructions. Knowledge-base files under `.local/testing/` (coverage status, regressions, process notes, playbooks) are never overwritten.
+Use `--force` only when the user asks to regenerate the existing verify skill. Knowledge-base files under `.local/testing/` (coverage status, regressions, process notes, playbooks) are never overwritten.
 
 ## Steps
 
@@ -17,21 +17,23 @@ Use `--force` only when the user asks to regenerate an existing verify skill or 
 
 **2. Run scaffold script**
 
+Keep the target project root as the working directory. Resolve [the script](scripts/scaffold.sh) relative to this skill file, then pass its absolute path to Bash.
+
 ```bash
-bash "scripts/scaffold.sh"
+bash "/absolute/path/to/init-project/scripts/scaffold.sh"
 ```
 
 The script detects the stacks (`Detected stacks: ...` line), enumerates units — workspace crates for Rust; workspace packages for TypeScript from `pnpm-workspace.yaml` or the `workspaces` field, else the single package; uv workspace members for Python, else the single distribution; one unit per Luau/Lua root (Wally/pesde package, rockspec, or Rojo project) — and creates the local directories, knowledge-base files, `.gitignore` entry for `.local/`, and `.agents/skills/verify/SKILL.md` (only when absent; `--force` regenerates it). `coverage-status.md` gets one section per unit; the verify skill gets build, type-check, lint, test, and run commands per stack.
 
 **3. Apply the stack profiles**
 
-For every detected stack, Read `../stack/references/<profile>/init.md` (`rust`, `typescript`, `python`, `luau`) and `toolchain.md` next to it. Use them to review the generated files: correct the verify skill's run commands, unit names, package manager, and type checker where the scaffold guessed wrong, and add logical subsystems to `coverage-status.md`.
+For every detected stack, read `../stack/references/<profile>/init.md` (`rust`, `typescript`, `python`, `luau`) and `toolchain.md` next to it. Review the generated unit names, commands, package manager and type checker. Replace defaults with exact project or CI commands where defined. Add logical subsystems to `coverage-status.md`.
 
 For every profile whose `init.md` has a `## Lint Baseline` section, audit the project against it and keep each gap as an unchecked item for the step 5 summary. Never edit manifests or lint configs.
 
 **4. Apply project rules**
 
-For each rule template in [references/rules/](references/rules/), review it and merge the applicable sections into the repository's `AGENTS.md`. Preserve existing project guidance and do not replace the file without the user's request.
+The script does not edit `AGENTS.md`. Review the rule templates in [references/rules/](references/rules/) and merge applicable sections as part of initialization. Preserve existing project guidance.
 
 | Template | Used by |
 |----------|--------|---------|
@@ -46,13 +48,7 @@ Read each template before adding it to `AGENTS.md`. These are optional examples,
 
 **5. Print summary**
 
-Report what was created (including detected stacks and units), the Lint Baseline gaps as a checklist, and next steps:
-0. Review `.agents/skills/verify/SKILL.md` and correct any guessed commands. Invoke `$verify` explicitly when you want to run it; Codex does not treat it as an automatic pre-commit hook.
-1. Merge relevant branching, commit, issue, and testing conventions from the templates into `AGENTS.md`.
-2. Confirm or customize the project's commit types and issue labels.
-3. Add test configurations, subsystems, and reference projects to project instructions.
-4. Run `$continuous-improvement` to start the first CI cycle
-5. Use `$solve-issue <number>` to solve GitHub issues
+Report created artifacts, detected stacks and units, project guidance merged or still pending, and any Lint Baseline gaps as a checklist. The generated `$verify` is a project-local skill invoked explicitly. It does not run as a pre-commit hook.
 
 ## References
 

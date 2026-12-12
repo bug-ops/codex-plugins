@@ -42,6 +42,12 @@ General roles and workflow skills are language-neutral. Stack-specific reference
 
 Plugin-specific documentation and release notes live with each package. Update the package manifest, skill copies, relevant custom agents, and changelog together when behavior changes.
 
+### Verify changes
+
+With Python 3.11+ and `fy` installed, run `python3 scripts/validate-plugin.py` from the repository root. Run the scaffold fixtures with `bash plugins/dev-agents/skills/init-project/scripts/test-scaffold.sh`. The fixtures use disposable files under `.local/`.
+
+For a live smoke check, compare a trusted checkout that exposes project agents with a clean project that only has the plugin installed. Check discovery in a fresh session. Exercise a review that returns local findings, a review explicitly authorized to file an issue in a disposable repository, a release preview, and a multi-role audit whose parent owns the journal. Verify the outcomes and side effects. Record model and effort where the host exposes them.
+
 ## License
 
 This repository is licensed under MIT, as declared by the shipped plugin manifest.

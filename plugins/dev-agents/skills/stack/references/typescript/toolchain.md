@@ -32,7 +32,7 @@ Prefer the project's `package.json` scripts (`<pm> run typecheck`, `lint`, `test
 | Package publish check | `publint`, `attw --pack` (`@arethetypeswrong/cli`), `npm pack --dry-run` |
 | Public API report | `api-extractor run` (when configured) |
 
-**Full check suite** (run before handing off code; must match CI): type check, lint, format check, unit tests, build when the package is built or published. When the CI workflow runs other scripts or env vars, use those exactly.
+**Default final check suite** (use project or CI commands when defined): type check, lint, format check, unit tests, build when the package is built or published. When the CI workflow runs other scripts or env vars, use those exactly.
 
 ## Documentation Conventions
 
@@ -59,7 +59,7 @@ TypeScript and JavaScript form of the language-server rule in `stack/SKILL.md`.
 
 ## Post-Quantum Cryptography
 
-TypeScript and JavaScript forms of the post-quantum rule in `stack/SKILL.md`. Versions are those of December 2026; check the current ones before you rely on them.
+Use this reference for in-scope cryptography work. Verify current support for the project’s actual runtime, dependencies and peers before recommending changes.
 
 - **Runtime floor**: post-quantum algorithms come from the OpenSSL the runtime links, 3.5 or newer. Node.js bundles it from 22.20.0 and 24.5.0; a build linked to an external OpenSSL follows that library.
 - **TLS**: leave `ecdhCurve` at its default (`auto`), which takes the OpenSSL group list; from 3.5 that list prefers the hybrid `X25519MLKEM768`. An explicit `ecdhCurve` list without a post-quantum group turns the hybrid off.

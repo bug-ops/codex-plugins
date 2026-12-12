@@ -9,10 +9,10 @@ Use this workflow for a periodic or requested health review. It gathers findings
 ## Scope and safety
 
 - Read the repository's `AGENTS.md` instructions and use `$stack` to identify all profiles in scope.
-- Keep the audit read-only for source files. Store cycle artifacts under the repository's `.local/testing/` directory.
+- Keep the audit read-only for source files. Use the agreed artifact directory. Default to `.local/testing/` in the current checkout.
 - Ask Codex to delegate independent read-only work to `live-tester`, `researcher`, `arch-analyst`, and `security-analyst` when those agents are available. Run only the relevant roles for the requested focus.
 - Codex collects subagent results. Use `$team-lead` for task ownership and integration guidance. If the host does not expose subagents, perform the roles sequentially and say so.
-- Do not file issues, publish reports, or contact external services unless the user or applicable repository instructions authorize that action. Prepare proposed issue text in the journal when filing is not authorized.
+- The parent owns authorized external writes unless it assigns a specific action. Apply [issue management](references/issue-management.md#ownership-and-authorization) and its [security disclosure rule](references/issue-management.md#security-findings). Keep sensitive evidence out of shared journals.
 
 ## Select a cycle focus
 
@@ -25,18 +25,18 @@ Use the requested focus when provided. Otherwise run a full cycle with these wor
 | Architecture | `arch-analyst` | Audit structure, maintainability, testability, and project conventions |
 | Security | `security-analyst` | Review attack surface, dependencies, secrets, input handling, and security controls |
 
-For a focused cycle, select one or more rows. Pass each agent the repository instructions, detected stack profiles, focus, and artifact location. Ask for evidence, affected paths, severity, verification, and open questions. Keep work independent and read-only.
+For a focused cycle, select one or more rows. Pass each agent the project instructions, detected profiles, focus, revision, whether relevant local changes are present, agreed artifact directory, and the name of the journal owner. Ask for evidence, affected paths, severity, verification, and open questions. Keep work independent and read-only.
 
 ## Start the cycle
 
-1. Inspect the working tree and current revision. Do not sync, switch branches, or modify user changes as part of a routine audit.
-2. Determine the next journal number by listing `ci-NNN.md` files in `.local/testing/journal/` and `.local/testing/journal/archive/`. Start at `001` when none exist.
-3. Create `.local/testing/journal/ci-NNN.md` with the date, revision, detected stack, focus, selected workstreams, and links to any relevant playbooks.
-4. Ask Codex to delegate the selected read-only tasks in parallel. If independent work is not available, run each task sequentially.
+1. Record `git rev-parse HEAD` as `revision` and use `git status --porcelain` to identify local changes relevant to the audit, including staged and untracked changes. Preserve branch, HEAD, index, and user edits. Sync only when the user requests it.
+2. Determine the next journal number by listing `ci-NNN.md` files in `journal/` and `journal/archive/` under the agreed artifact directory. Start at `001` when none exist.
+3. Create `journal/ci-NNN.md` under the agreed artifact directory with the date, revision, local-change status, detected stack, focus, selected workstreams, and links to useful playbooks. As parent, you own this journal and any shared coverage or process notes. Workers return updates or write only to their assigned separate paths.
+4. Ask Codex to delegate the selected read-only tasks in parallel. For sequential fallback, use the same assignments. The parent still writes one journal and combines all results.
 
 ## Collect and assess findings
 
-- Include each agent's result in the journal with its evidence and verification status.
+- Include each workstream result in the journal with its verification status and safe evidence. Keep private findings in the direct report to the authorized requester.
 - Deduplicate findings that describe the same cause. Preserve distinct symptoms when their impact or reproduction differs.
 - Label uncertainty clearly. Do not convert a hypothesis into a confirmed vulnerability or defect without evidence.
 - Record failed or incomplete work and the reason; do not silently retry or expand scope.
@@ -51,6 +51,7 @@ Use this structure and add sections only when useful:
 cycle: NNN
 date: YYYY-MM-DD
 revision: <git sha>
+working_tree: <clean | dirty>
 stack: <profiles or none detected>
 focus: <selected workstreams>
 ---

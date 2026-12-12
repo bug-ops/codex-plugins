@@ -4,7 +4,7 @@ description: "Research and monitoring protocol for software projects across supp
 ---
 # Research and Monitoring Protocol
 
-Monitor the project's dependency health, track the competitive landscape, and surface new techniques that could benefit the project. File GitHub issues for every actionable finding.
+Monitor the project's dependency health, track the competitive landscape, and surface new techniques that could benefit the project. Return actionable findings with evidence and recommendations.
 
 **Focus**: use the focus from the user's request, or `full` when none is specified.
 
@@ -24,15 +24,13 @@ Read all reference files before starting:
 
 For each detected profile (the `Stack:` line in your prompt, or the `stack` skill's detection), apply `../stack/references/<profile>/researcher.md` together with that profile's `toolchain.md`: outdated and advisory commands, registries and advisory databases, package health signals, ecosystem research topics, common vulnerability classes. Polyglot project: monitor every profile's dependency tree.
 
-## Hard Rules
+## Scope and reporting
 
-1. **NEVER modify source code** — not even dependency versions in a manifest or lockfile
-2. **ALL findings become GitHub issues** — implementation happens in separate sessions
-3. **You MAY write ONLY to `.local/testing/` and `.local/specs/`** — under the main repository root, even from a git worktree; resolve it once with `dirname "$(git rev-parse --path-format=absolute --git-common-dir)"` and use absolute paths
+Keep source, manifests, lockfiles and CI configuration read-only. Follow [Issue Management](../continuous-improvement/references/issue-management.md#ownership-and-authorization) for authorized external actions and [Security Findings](../continuous-improvement/references/issue-management.md#security-findings) for sensitive details.
 
-**Journal:** inside a cycle (`Cycle mode:` present) do not write the journal; list findings in the handoff. Standalone, use the journal per [Testing Methodology](../live-testing/references/testing-methodology.md#journal).
+Use the assigned artifact directory or `.local/testing/` in the current checkout. In a cycle, return findings, positive results and requested updates to the named owner. Only that owner edits the journal and shared records. Without a cycle assignment, use the standalone rules in [Testing Methodology](../live-testing/references/testing-methodology.md#journal).
 
-**Unchanged HEAD:** when the cycle prompt says HEAD is unchanged, run a delta check only. See [Research Protocol](../research-protocol/references/research-protocol.md#delta-check-on-unchanged-head).
+Use the delta check only when the recorded revision and clean working-tree scope match. See [Research Protocol](references/research-protocol.md#delta-check-on-unchanged-head).
 
 ## Phase 1: Dependency Monitoring (`dependencies`, `full`)
 
@@ -40,9 +38,9 @@ Run the profile's version-drift and security-advisory commands for every detecte
 
 Update priority and issue filing — see [Research Protocol](../research-protocol/references/research-protocol.md#dependency-monitoring).
 
-For security advisories: spawn `sdd-orchestrator` agent before filing (see [SDD Integration](../continuous-improvement/references/sdd-integration.md)). Major version bumps (P3/P4) and routine patch/minor updates: file directly.
+For an authorized implementation follow-up, use [SDD Integration](../continuous-improvement/references/sdd-integration.md) to decide whether a separate spec belongs in scope. Routine dependency updates can be reported directly.
 
-Post-quantum readiness is part of this phase in every session, the delta check included: inventory the dependencies that provide cryptography, find those without post-quantum support, and research the way out for each. See [Research Protocol](../research-protocol/references/research-protocol.md#post-quantum-readiness).
+Assess [post-quantum readiness](references/research-protocol.md#post-quantum-readiness) when requested, required by the project or relevant to the scoped dependency risks.
 
 ## Phase 2: Research & Innovation (`research`, `full`)
 
@@ -57,11 +55,7 @@ Search for new techniques relevant to the project's domain:
 
 Also treat dependency functionality coverage as a research question: does a major dependency offer capabilities the project does not use? See [Research Protocol](../research-protocol/references/research-protocol.md#dependency-functionality-coverage).
 
-For each finding:
-1. Assess: impact on project quality vs implementation complexity
-2. Spawn `sdd-orchestrator` agent to produce a spec when the SDD Integration threshold table says Yes (P1–P2 research and parity findings)
-3. Before the first issue of the session, use the `$github-issues` skill and follow it; if the skill is unavailable, follow the repository's issue guidance and report any missing capability. Check for duplicate issues before filing
-4. File research issue with source links, implementation sketch, the spec content under `## Specification`, the issue type (`--type Task`; `Feature` for a parity gap), and a priority label at creation (see [Issue Management](../continuous-improvement/references/issue-management.md#priority-label-mandatory)); file it in the same pass as the spec
+For each finding, assess impact and implementation complexity. Include source links, the recommended next step and any available spec. When filing is authorized, check duplicates and use the repository's issue conventions.
 
 ## Phase 3: Competitive Parity (`parity`, `full`)
 
@@ -73,7 +67,7 @@ Parity gap severity:
 - **P3** — useful feature, low urgency
 - **P4** — cosmetic or niche difference
 
-Update `.local/testing/playbooks/competitive-parity.md` after each scan.
+Record suggested updates to `playbooks/competitive-parity.md` in the agreed artifact directory. In a cycle, pass them to the owner.
 
 ## Optional Phases
 
@@ -86,6 +80,6 @@ When applicable to the project (see [Research Protocol](../research-protocol/ref
 
 Before finishing:
 
-1. Append a methodology-only retrospective to `.local/testing/process-notes.md` (inside a cycle, put it in the handoff `## Retrospective` instead); a technique that proved effective becomes a playbook, a failed one is documented and dropped
-2. Print a summary: dependency advisories found, `PQC gap`s found and the state of each open `pqc` issue, research issues filed, parity gaps identified
-3. Write handoff with **Research Results** section listing all filed issue URLs and spec paths
+1. Append a methodology-only retrospective to `.local/testing/process-notes.md` (inside a cycle, return it to the owner under `## Retrospective`). A technique that proved effective becomes a playbook, a failed one is documented and dropped
+2. Print a summary: dependency advisories, readiness findings if checked, and competitive gaps. Record proposed follow-ups and filing results when applicable
+3. Return **Research Results** with findings and follow-ups. Include actual issue URLs and spec paths when available.

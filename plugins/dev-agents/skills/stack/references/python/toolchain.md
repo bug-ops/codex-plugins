@@ -1,6 +1,6 @@
 # Python Toolchain Profile
 
-Covers CPython applications, services, CLIs, and libraries. Two modes, decided by the markers in `stack/SKILL.md`:
+Covers CPython applications, services, CLIs, and libraries. Two modes, based on the project’s type-checker configuration:
 
 - **Typed mode** — the project configures a type checker. Its command is a gate of the same rank as the tests.
 - **Gradual mode** — no type checker is configured. Code you write or touch is still fully annotated, and you type-check the files you touched (see Commands). The missing gate is a finding for the handoff, never a licence for untyped code; adding the configuration is its own task ([init.md](init.md#lint-baseline)).
@@ -39,7 +39,7 @@ Prefer the project's task runner (`justfile`, `Makefile`, `noxfile.py`, `tox.ini
 | Package check | `twine check dist/*`, `check-wheel-contents dist/*.whl` |
 | Public API breakage | `griffe check <package> -a <last-release-tag>` (when available); `<run> pyright --verifytypes <package> --ignoreexternal` for type completeness |
 
-**Full check suite** (run before handing off code; must match CI): format check, lint, type check, tests, doc tests when configured, build when the distribution is published. When the CI workflow runs other commands, extras, or env vars, use those exactly.
+**Default final check suite** (use project or CI commands when defined): format check, lint, type check, tests, doc tests when configured, build when the distribution is published. When the CI workflow runs other commands, extras, or env vars, use those exactly.
 
 ## Documentation Conventions
 
@@ -98,7 +98,7 @@ Python form of the language-server rule in `stack/SKILL.md`. `.py` and `.pyi` fi
 
 ## Post-Quantum Cryptography
 
-Python forms of the post-quantum rule in `stack/SKILL.md`. Versions are those of December 2026; check the current ones before you rely on them.
+Use this reference for in-scope cryptography work. Verify current support for the project’s actual runtime, dependencies and peers before recommending changes.
 
 - **Runtime floor**: post-quantum algorithms come from the OpenSSL the interpreter links, 3.5 or newer; the Python version alone does not tell. python.org installers link it from 3.13.16 and 3.14.6 and in every 3.15 (3.12 stays on 3.0). uv-managed Pythons link 3.5 for every version. Docker `python:*` images on Debian 13 (the default and `-slim` tags) and Alpine 3.22+ have it, `-bookworm` tags do not. A distribution's Python follows the distribution (3.5 from Debian 13, Ubuntu 25.10, Fedora 43, RHEL 10.1).
 - **TLS**: `ssl.create_default_context()` takes OpenSSL's group list; from 3.5 it prefers the hybrid `X25519MLKEM768`, for clients and servers, in TLS 1.3 only. `SSLContext.set_ecdh_curve(...)` replaces the whole list with one curve (on clients too), and a `set_groups(...)` list without `X25519MLKEM768` or a TLS 1.2 cap (`maximum_version`) turns the hybrid off. `set_ciphers` does not affect it.

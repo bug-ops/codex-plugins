@@ -22,11 +22,9 @@ Professional YAML validation, formatting, and conversion tool with YAML 1.2.2 sp
 
 ## Comment Safety (MANDATORY)
 
-`fy` strips every YAML comment when it formats. On a single file, `fy format -i <file>` refuses with exit code 1 ("comments will be stripped") unless `--strip-comments` is passed. Batch mode — a directory, a glob, or several files — strips comments **silently and exits 0** (verified on fy 0.6.1), including the `# vX.Y.Z` comments of SHA-pinned GitHub Actions.
+Formatting cannot preserve comments. In fy 0.8.0, both single-file and batch formatting refuse comment-bearing files unless given `--strip-comments`. A batch can still change the other files before returning failure. Older releases can silently strip comments in batch mode, as verified with fy 0.6.1. Format one file per call and use `fy lint` for comment-bearing files.
 
-- Format one file per call; never pass a directory, glob, or several files to `fy format -i`, in scripts, hooks, or CI.
-- Never pass `--strip-comments` to a file that has comments.
-- A refusal means the file has comments: leave its formatting alone, or edit it by hand and check it with `fy lint`.
+Use `fy format -n config.yaml` to check formatting without changes. With fy 0.8.0, exit 0 means unchanged, 5 means formatting would change, and 1 means an input failed. Use `fy parse` for syntax and `fy lint` for diagnostics.
 
 ## Installation
 
@@ -103,7 +101,7 @@ fy lint --exclude "tests/**" .
 fy convert json config.yaml
 
 # Compact JSON (no whitespace)
-fy convert json --pretty false config.yaml
+fy convert json --no-pretty config.yaml
 
 # Save to file
 fy convert json config.yaml > config.json
@@ -219,7 +217,7 @@ fy lint k8s/
 # Validate all YAML in repository
 fy lint --exclude "node_modules/**" --exclude ".git/**" .
 
-# fy has no format-check mode; CI validates with fy lint only
+# Use fy format -n for a formatting check when comments are absent.
 ```
 
 ### Python Data Validation
@@ -258,4 +256,4 @@ See [references/yaml-spec.md](references/yaml-spec.md) for complete migration gu
 
 ### Batch Formatting Removed Comments
 
-Batch mode (`fy format -i <dir|glob|several files>`) strips every comment and still exits 0. Restore the files from git (`git checkout -- <paths>`) and format one file per call (Comment Safety). Batch mode is safe only for read-only commands such as `fy lint`.
+Inspect the diff and recover the missing comments from a known copy or version history while preserving unrelated edits. For future runs, skip formatting comment-bearing files and use `fy lint`.

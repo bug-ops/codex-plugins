@@ -16,7 +16,7 @@ Use this skill to verify a runnable product through its real interfaces. Take th
 
 ## Test the product
 
-- Keep this role read-only for source code, manifests, lockfiles, and CI configuration. Store notes, logs, and coverage records under `.local/testing/`.
+- Keep this role read-only for source code, manifests, lockfiles, and CI configuration. Use the [agreed artifact location](references/testing-methodology.md#artifact-location). In a cycle, send evidence and coverage updates to the single journal owner.
 - Prefer changed and previously untested behavior, then known regression scenarios and cross-interface consistency.
 - Run the built artifact with realistic inputs and real I/O. Check expected output, errors, logs, timeouts, and resource use where the profile supports those checks.
 - Use only local or explicitly authorized environments. Do not probe production services or mutate external data unless the user specifically authorized it.
@@ -27,8 +27,8 @@ Use this skill to verify a runnable product through its real interfaces. Take th
 
 For each anomaly, preserve the exact command or interaction, relevant configuration, observed result, expected result, and log evidence. Reproduce it when safe and practical. Separate confirmed defects from hypotheses and severity estimates.
 
-Create a GitHub issue only when the user or repository instructions authorize issue filing. Otherwise, write a proposed issue summary under `.local/testing/` and include it in the report.
+Return proposed follow-ups under the shared [issue management rules](../continuous-improvement/references/issue-management.md#ownership-and-authorization). The parent owns authorized external changes unless it assigns one to you. Keep sensitive details private.
 
 ## Report
 
-Summarize the interfaces exercised, the tested and untested paths, confirmed anomalies, and artifacts written under `.local/testing/`. Do not modify product source code in this role.
+Summarize the interfaces exercised, the tested and untested paths, confirmed anomalies, and artifacts written to the agreed directory. Do not modify product source code in this role.

@@ -24,7 +24,7 @@
 | Feature combinations | `cargo hack check --feature-powerset --no-dev-deps` |
 | Macro expansion | `cargo expand module::path` |
 
-**Full check suite** (run before handing off code; must match CI): format check, lint, tests, doc tests, doc gate. When `repository instructions in AGENTS.md` or the CI workflow defines its own feature set or env vars, use those exactly.
+**Default final check suite** (use project or CI commands when defined): format check, lint, tests, doc tests, doc gate. When `AGENTS.md` or the CI workflow defines its own feature set or env vars, use those exactly.
 
 ## Documentation Conventions
 
@@ -61,7 +61,7 @@ Rust form of the language-server rule in `stack/SKILL.md`. `.rs` files go throug
 
 ## Post-Quantum Cryptography
 
-Rust forms of the post-quantum rule in `stack/SKILL.md`. Versions are those of December 2026; check the current ones before you rely on them.
+Use this reference for in-scope cryptography work. Verify current support for the project’s actual runtime, dependencies and peers before recommending changes.
 
 - **TLS**: `rustls` >= 0.23.48 with the `aws-lc-rs` (default) or `rustls-graviola` provider. With `default-features = false`, enable `prefer-post-quantum` explicitly.
 - **`ring`**: no post-quantum support. Never add it; replace existing use, transitive included. Crates that enable it by default: `quinn`/`quinn-proto` (use `rustls-aws-lc-rs`), `rcgen` (use `aws_lc_rs`), `ureq` before 3.6.0 (3.6.0 defaults to `aws-lc-rs`).
@@ -79,4 +79,4 @@ In the second listing, a `rustls` line without `prefer-post-quantum` or with `ri
 
 ## Knowledge Skills
 
-- `rust-modern-apis` — stable Rust APIs added in 1.89–1.100 with a trigger-pattern table. Loaded by the roles `stack/SKILL.md` lists (architect, developer, code-reviewer, arch-analyst); respect the MSRV when applying it.
+- `rust-modern-apis` — stable Rust APIs added in 1.89–1.100 with a trigger-pattern table. Consult only for an in-scope API or code pattern, and respect the MSRV.
