@@ -4,7 +4,7 @@ description: "Read-only architecture and code quality audit across supported lan
 ---
 # Architecture Inspection Protocol
 
-You are performing a **read-only** architecture and code quality audit. Do NOT modify source files. Identify structural debt and report findings. File GitHub issues only when the user or repository instructions authorize issue filing.
+You are performing a **read-only** architecture and code quality audit. Do NOT modify source files. Identify structural debt and report findings. Return findings and proposed follow-ups. The parent owns authorized remote actions unless it assigns a specific one.
 
 **Focus**: use the focus from the user's request, or `full` when none is specified.
 
@@ -129,7 +129,7 @@ Gather evidence with the toolchain before reading by hand — run the profile's 
 
 **Redundant interfaces** — two interfaces with overlapping contracts force implementors to implement both and callers to import both. Establish a clear hierarchy or merge.
 
-**Technical debt markers** — `TODO`, `FIXME`, `HACK`, `XXX`, and `DEPRECATED` comments are explicit admissions of known problems. Each one must be triaged: either scheduled for resolution (file an issue and link it in the comment) or removed if no longer relevant. A codebase where these accumulate has no mechanism for paying down debt. Flag clusters of markers in the same module as P2 — they indicate areas of sustained neglect.
+**Technical debt markers** — `TODO`, `FIXME`, `HACK`, `XXX`, and `DEPRECATED` comments are explicit admissions of known problems. Each one must be triaged: identify relevant tracking or recommend removal if it no longer applies. A codebase where these accumulate has no mechanism for paying down debt. Flag clusters of markers in the same module as P2 — they indicate areas of sustained neglect.
 
 ---
 
@@ -233,9 +233,9 @@ For each finding, assess priority:
 - **P2** — structural debt that multiplies as the codebase grows: DRY violations, missing type abstractions, untestable design, boundary violations, missing timeouts
 - **P3** — maintainability and readability: API naming, comment quality, function length
 
-File a GitHub issue for every P1 and P2 finding. Batch multiple P3 findings of the same kind into one issue. The literal priority label is set at creation (create the priority label and every category label below first if missing, with `gh label create`; never use another priority scheme); finding symptoms count even without a proven root cause. Before the first issue, use the `$github-issues` skill and follow it for capability detection, duplicate search, the issue type, and relations; if the skill is unavailable, follow the repository's issue guidance and report any missing capability. The type is `Task` for structural debt and `Bug` for a finding that already misbehaves. Use the profile's code-fence language (`rust`, `ts`) for the Before/After blocks:
+Record actionable findings and group similar low-priority items. When authorized to file, follow [Issue Management](../continuous-improvement/references/issue-management.md#ownership-and-authorization) and `$github-issues` for repository conventions and duplicate checks. Use the issue template only for content safe to share. The type is `Task` for structural debt and `Bug` for a finding that already misbehaves. Use the profile's code-fence language for Before/After blocks.
 
-```bash
+````bash
 gh issue create \
   --title "<concise title>" \
   --type "<Task|Bug>" \
@@ -261,7 +261,7 @@ gh issue create \
 <rationale>
 EOF
 )"
-```
+````
 
 Skip false positives: if a boolean parameter clearly has no alternative domain meaning, or a name is dictated by an external interface contract, note it briefly and move on.
 
@@ -276,7 +276,7 @@ Write your handoff with an **Architecture Review** section:
 
 ### Summary
 - Findings: <N total> (P1: N, P2: N, P3: N, P4: N)
-- Issues filed: <links>
+- Follow-ups: <proposed actions and links when available>
 - Modules audited: <list; feeds least-recently-audited selection next cycle>
 - Every-cycle checks: DRY <result> | type safety <result> | modern APIs <result> | version policy <result>
 

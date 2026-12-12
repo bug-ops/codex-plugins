@@ -1,10 +1,10 @@
 ---
 name: triage-and-solve
-description: "Triage open GitHub issues by priority (P0-P4 labels first, category labels as fallback) and by their blocked-by/sub-issue relations, group dependent and compatible ones into a single PR sized by estimated change volume, then solve via /solve-issue."
+description: "Triage open GitHub issues by priority and dependencies, group compatible work into a reviewable PR, then use solve-issue to implement the selected group."
 ---
 # Triage and Solve
 
-Triage open GitHub issues by priority and relations, group dependent and compatible ones into a single PR whose diff stays reviewable, then solve the highest-priority group via $solve-issue.
+Triage open GitHub issues by priority and relations, group dependent and compatible ones into a single PR whose diff stays reviewable, then solve the highest-priority group via `$solve-issue`.
 
 ## Steps
 
@@ -49,9 +49,9 @@ If an issue has multiple labels, use the lowest (highest priority) score within 
 
 **3. Load issue relations**
 
-The step 1 result already carries each issue's GitHub relations, and these are authoritative: `blockedBy`, `blocking`, and `subIssues` as `{nodes: [{number, state, title, url}], totalCount}`, `parent` as an issue or null.
+The step 1 result already carries each issue's GitHub relations, and these are authoritative: `blockedBy`, `blocking`, and `subIssues` as `{nodes: [{number, state, title, url}], totalCount}`, `parent` as an issue or null. Identify issues by URL or repository-qualified number. If the returned nodes do not cover the relation count, fetch the remaining pages before using the list as complete. Keep unresolved dependencies or closure decisions explicit when the full data is unavailable.
 
-Then fetch full details including comments: `gh issue view <number> --json number,title,body,labels,comments`. Analyze the body **and all comments** — comments often carry root cause analysis, reproduction details, or scope changes, and may reveal that the issue is broader or narrower than its title or overlaps another issue. Collect text references ("depends on #N", "blocked by #N", "part of #N", "after #N lands"); any that has no matching relation is a **missing relation**, created in step 7.
+Then fetch full details including comments with `gh issue view <issue-url> --json number,title,body,labels,comments`. Read the body and comments for evidence, scope changes, overlap, and stated dependencies. Collect references such as "depends on #N" or "part of #N" that lack a corresponding relation. Propose missing relations in step 7.
 
 Build the dependency graph and classify every blocker:
 
@@ -67,7 +67,7 @@ A dependency cycle is a triage defect: report it and leave its issues out of sel
 
 **Effective score.** Priority propagates along relations, iterated until stable:
 - A blocker takes the best (lowest) score among itself and the issues it blocks, transitively — a `P0` blocked by a `P3` makes the `P3` next
-- A parent with open sub-issues is not a work item — it is triaged through them; each sub-issue takes the better of its own and its parent's score
+- Each open sub-issue takes the better of its own and its parent's score. Triage tracking-only parents through their children and keep independent parent work eligible for selection. Apply the [tracking-parent criteria](../solve-issue/SKILL.md#tracking-parents) when preparing closure references.
 
 **4. Detect project subsystems**
 
@@ -115,7 +115,7 @@ Raise the class by one when the change rewrites most of an existing module: revi
 
 Parallel tracks speed up implementation, not review: the budget covers the whole PR.
 
-When the group closes the last open sub-issues of a parent, the parent closes with it — list it after the group's issues; solve-issue treats it as a tracking parent and does not implement it separately.
+Append a parent for tracking closure only when the final selected group meets the [tracking-parent criteria](../solve-issue/SKILL.md#tracking-parents). List it after its selected children and keep it out of the implementation estimate. Report why closure is deferred when the child list is incomplete, some open children remain outside the group, or independent parent work remains.
 
 Print a summary table:
 
@@ -139,24 +139,28 @@ When a mandatory prerequisite pushes the group over budget, say so and show wher
 
 **7. Confirm before proceeding**
 
-Display the selected group, its solve order, the tracks, the estimate, and the missing relations. Ask the user in chat to choose before implementing or editing GitHub relations, with the recommended option first:
+Display the selected group, solve order, tracks, estimate, and missing relations. Ask the user to choose before implementing or editing GitHub relations unless the user already authorized the corresponding action for this scope. Offer the recommended option first and make the side effects explicit.
 
-```
-Recommended: solve the group as shown and create the missing relations. Alternatives: solve only the prerequisite chain, show the next candidate group, leave the relations unchanged, or cancel. State the affected issue numbers and wait for the user's choice before taking external actions.
-```
+| Choice | Action |
+|--------|--------|
+| Solve the group | Start implementation with GitHub relations unchanged. |
+| Solve and create the listed relations | Create the approved relations and start implementation. Offer this choice only when relations are missing. |
+| Solve only the prerequisites | Start implementation for the prerequisite chain with relations unchanged. Offer this choice when the group has fill issues and a prerequisite chain. |
+| Next group | Repeat selection with this group excluded. |
+| Cancel | End triage without changing GitHub or starting implementation. |
 
-Omit the prerequisite-chain option when the group has no fill issues, and omit the relation choice when nothing is missing. If the user names different issue numbers, preserve dependency order, rebuild the tracks, and warn if the new set drops a prerequisite or exceeds the budget. `Next group` repeats steps 6–7 with the selected issues excluded. If the current session cannot receive a response, stop before implementation or external relation edits and report the pending choice.
+If the user names different issue numbers, preserve dependency order, rebuild the tracks, and report any dropped prerequisite or budget overrun. Only write the GitHub relations the user approved for the resulting scope. If a choice is still required and the session cannot receive a response, report the pending choice.
 
-When the answer is `Create all`, create the missing relations as real GitHub relationships:
+For approved relation writes, reread the live relations and create only those still missing. Use issue URLs for cross-repository targets. Record any partial failure and recheck before retrying.
 
 ```bash
 gh issue edit <blocked> --add-blocked-by <blocker>
 gh issue edit <parent> --add-sub-issue <child>
 ```
 
-**8. Launch /solve-issue**
+**8. Run solve-issue**
 
-Invoke the `$solve-issue` skill with the group's issue numbers: commas separate issues of one track in solve order, semicolons separate tracks, tracking parents go last in the track of their sub-issues. solve-issue passes every issue and track to team-develop for one PR.
+Use `$solve-issue` with the approved group. Commas separate issues within a track in solve order and semicolons separate tracks. List tracking parents after their selected children. Pass the selected scope and the user's authorization to the workflow.
 
 Example: for tracks [#57, #42] and [#64], run `$solve-issue 57,42;64`
 

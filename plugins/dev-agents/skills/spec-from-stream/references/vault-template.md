@@ -31,7 +31,7 @@ Create a Map of Content as the entry point:
 ```markdown
 ---
 aliases:
-  - {Project Name} Overview
+  - "{Project Name} Overview"
 tags:
   - moc
   - brd

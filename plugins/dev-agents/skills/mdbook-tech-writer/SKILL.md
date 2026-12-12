@@ -7,6 +7,10 @@ description: "Write, structure, and maintain high-quality technical documentatio
 Write professional technical documentation for software projects using mdBook.
 This skill covers the full lifecycle: planning, structuring, writing, reviewing, and maintaining docs.
 
+## Choose the scope
+
+For a focused edit, read the target chapter, related examples and the relevant part of `SUMMARY.md`. Preserve the book's organization and verify the affected material. Use the full workflow below for a new book or a requested restructuring.
+
 ## Before Starting
 
 1. Read `references/mdbook-structure.md` for mdBook conventions, `book.toml` config, and `SUMMARY.md` patterns.

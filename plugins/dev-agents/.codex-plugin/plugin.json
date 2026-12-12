@@ -25,17 +25,15 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Dev Agents",
-    "shortDescription": "Language-neutral developer workflows for Codex",
+    "shortDescription": "Developer workflows",
     "longDescription": "Use reusable software engineering roles and workflow skills with extensible language profiles, including Rust, TypeScript, Python, and Luau.",
     "developerName": "bug-ops",
-    "category": "Coding",
+    "category": "Developer Tools",
     "capabilities": [
       "Interactive",
       "Write"
     ],
     "websiteURL": "https://github.com/bug-ops/codex-plugins/tree/main/plugins/dev-agents",
-    "privacyPolicyURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
-    "termsOfServiceURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
     "defaultPrompt": [
       "Plan and implement a feature using the project's language and toolchain",
       "Review this change with the appropriate developer agents",

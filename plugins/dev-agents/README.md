@@ -37,6 +37,28 @@ The repository defines these native Codex custom agents in `.codex/agents/`:
 
 Codex manages subagent creation and result collection. The shared team skills describe bounded delegation, ownership, result integration, and fallback behavior when the host does not expose subagents.
 
+### Reuse an agent in another project
+
+Copy the selected TOML file from the [agent directory](../../.codex/agents/) into the trusted target project's `.codex/agents/`. For personal use across projects, copy it to `~/.codex/agents/` instead. Create the destination directory if needed. Before copying, check both directories for the filename and the agent's `name`. Keep existing definitions and review differences before updating a copy.
+
+Open a fresh session from the target repository and ask Codex to delegate a bounded task to the agent by name. Check the subagent activity for the selected role. When names collide in the skill selector, choose the `dev-agents` entry using its qualified name. If the custom role is unavailable, use a suitable built-in role or complete the task in the parent session. See [agent discovery](https://learn.chatgpt.com/docs/agent-configuration/subagents) and [skill selection](https://learn.chatgpt.com/docs/build-skills).
+
+Codex CLI 0.177.3 reported the package installed and enabled during the audit. Discovery was observed in this repository. Verify the copied role in your own client.
+
+### Default models for project agents
+
+| Model | Reasoning effort | Project agents |
+|---|---|---|
+| `gpt-6.3-astra` | `xhigh` | `security-analyst` |
+| `gpt-6.3-astra` | `high` | `architect`, `arch-analyst`, `security-maintenance`, `critic` |
+| `gpt-6.2-sol` | `high` | `code-reviewer`, `debugger`, `performance-engineer`, `sdd-orchestrator` |
+| `gpt-6.2-sol` | `medium` | `developer`, `testing-engineer`, `cicd-devops` |
+| `gpt-6-luna` | `high` | `researcher`, `live-tester`, `tech-writer` |
+
+Astra roles handle significant designs, deep assessments, and authorized security fixes. Sol handles development and technical review. Luna handles bounded research, testing, and documentation. Use the relevant specialist when it materially helps the task.
+
+The role's TOML fields take precedence over spawn settings for those fields. If a model is unavailable, edit the copied role to choose a supported model and effort, remove both settings to restore inheritance, or proceed in the parent session. See [Codex model selection and precedence](https://learn.chatgpt.com/docs/agent-configuration/subagents). The table describes configured defaults. Account availability, runtime selection, and usage savings require a live check.
+
 ## Language profiles and LSP
 
 The `stack` skill currently includes Rust, TypeScript/JavaScript, Python, and Luau/Lua profiles. Add a `references/<language>/` profile with its toolchain and relevant role references to extend it. General agent instructions do not depend on a particular profile.

@@ -1,7 +1,7 @@
 # SDD Integration Protocol
 
 Governs how the live-tester and the researcher invoke the `sdd-orchestrator` agent to produce specification
-documents before filing GitHub issues. arch-analyst and security-analyst file their findings directly with the templates of their own protocols; no sdd-orchestrator step applies to them. Every enhancement and research finding above the threshold below must have a
+documents before filing GitHub issues. Architecture and security follow-ups use their own protocols without the SDD step. Apply the [shared authorization rule](issue-management.md#ownership-and-authorization) and [private-disclosure rule](issue-management.md#security-findings) before any external write. Every enhancement and research finding above the threshold below must have a
 spec before it becomes an issue, and the issue carries that spec in its body.
 The issue is the source of truth: `.local/` is gitignored, so a spec path alone
 is unreadable for everyone else and is lost when a cloud or scheduled run ends.
@@ -63,8 +63,8 @@ the spec artifact(s) directly.
 
 <Inside a CI cycle: Cycle mode — do not edit MOC-specs.md. Outside a cycle: add the MOC-specs.md entry even though the directory already exists.>
 
-Run `/sdd specify <title>` to produce a spec.md in `.local/specs/<NNN>-<slug>/` (directory already created by the caller).
-<If enhancement: then run `/sdd plan` on it; open markers go to its Risks / Open Questions.>
+Run `$sdd specify <title>` to produce a spec.md in `.local/specs/<NNN>-<slug>/` (directory already created by the caller).
+<If enhancement: then run `$sdd plan` on it; open markers go to its Risks / Open Questions.>
 
 Use the Spec Template from the sdd skill. Pre-fill all sections from
 the context above. Mark any missing information as
@@ -106,7 +106,7 @@ Examples:
 
 For research/parity gaps the spec captures WHAT capability is missing and WHY
 it matters — not HOW to implement it. This is intentional: the HOW belongs in
-a later `/sdd plan` session when the team decides to tackle it.
+a later `$sdd plan` session when the team decides to tackle it.
 
 Research spec structure (use Spec Template, focus on these sections):
 - **Problem Statement**: what gap exists and why it matters
@@ -121,10 +121,10 @@ Research spec structure (use Spec Template, focus on these sections):
 
 The subagent MUST:
 1. Create `.local/specs/<NNN>-<slug>/spec.md` (and `plan.md` beside it for an enhancement)
-2. Add an entry to `.local/specs/MOC-specs.md`, except inside a CI cycle (the prompt carries `Cycle mode:`), where the orchestrator adds the entries and the subagent leaves the file alone
+2. Add an entry to `.local/specs/MOC-specs.md`, except inside a cycle, where the named owner adds entries to the shared index
 3. Return the spec file path in its report
 
-When issue creation is authorized, the originating agent MUST:
+When issue creation is authorized, the authorized owner performs the filing steps:
 1. Extract the spec path from the subagent result and Read the spec
 2. Embed the full spec content in the GitHub issue body under `## Specification`, and for an enhancement the `plan.md` content under `## Plan` (template below); never a bare path, because `.local/` is gitignored
 3. Record the spec path alongside the finding — inside a CI cycle in the handoff `## Findings` row (the orchestrator writes `.local/testing/journal/ci-NNN.md`); standalone, in the session journal per [Testing Methodology](../../live-testing/references/testing-methodology.md#journal)

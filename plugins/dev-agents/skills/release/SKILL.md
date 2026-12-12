@@ -4,15 +4,23 @@ description: "Prepare a release for software projects across supported languages
 ---
 # Release Preparation
 
-Automates the release workflow: version bump, changelog finalization, documentation and README update, verification gates, commit, push, and PR creation. Tagging and publishing happen after the PR merges.
+Prepare a release in the scope requested. Tagging and publishing happen through the project's release process after merge.
+
+## Operation scope
+
+- **Preview** — use read-only checks to determine the version, affected units, gates, and expected release notes. Stop after Step 4 and report the plan. Do not run bump commands, change refs, fetch, edit files, or mutate GitHub.
+- **Local preparation** — make the requested release edits and run required checks. Keep the current checkout unless the user or project workflow calls for a branch. Commit only when in scope.
+- **Requested release PR** — follow the project's branch, commit, verification, push and PR rules. The parent owns remote writes unless it assigns a specific authorized action. Opening the requested release PR includes the necessary authorized branch, commit and push stages. If the user limits any stage, respect that limit.
+
+Treat a bare bump type as local preparation. Confirm a version only when a missing decision affects correctness. Confirmation of the version does not expand the operation scope.
 
 ## Quick Reference
 
 | Command | Description |
 |---------|-------------|
-| `/release patch` | Bump patch version (0.5.7 -> 0.5.8) |
-| `/release minor` | Bump minor version (0.5.7 -> 0.6.0) |
-| `/release major` | Bump major version (0.5.7 -> 1.0.0) |
+| `$release patch` | Bump patch version (0.5.7 -> 0.5.8) |
+| `$release minor` | Bump minor version (0.5.7 -> 0.6.0) |
+| `$release major` | Bump major version (0.5.7 -> 1.0.0) |
 
 ## Workflow
 
@@ -28,12 +36,12 @@ BUMP_TYPE = first argument (patch | minor | major)
 
 ### Step 2: Load the Stack Profile
 
-use the `$stack` skill and detect the stack (`rust`, `typescript`, `python`, `luau`, or several). For every detected profile, Read:
+Use the `$stack` skill and detect the stack (`rust`, `typescript`, `python`, `luau`, or several). For every detected profile, Read:
 
 - `../stack/references/<profile>/toolchain.md` — full check suite, version policy
 - `../stack/references/<profile>/release.md` — manifests, version inheritance, lockfile refresh, publish gates, tag naming
 
-If the `Skill` tool is not available, Read `../stack/SKILL.md` and follow its detection table. Apply each profile's release mechanics to the manifests of its language only. If no profile matches, stop and ask the user where the version lives — never guess manifest edits.
+If the skill is unavailable, read the [stack detection guidance](../stack/SKILL.md#detect-profiles). Apply each profile's release mechanics to the manifests of its language only. If no profile matches, stop and ask the user where the version lives — never guess manifest edits.
 
 ### Step 3: Detect Project Structure
 
@@ -42,7 +50,7 @@ Using the profile's release mechanics, determine:
 1. **Versioned units** — the single package, or every workspace member that carries a version. Skip units marked unpublished/private unless the project versions them anyway.
 2. **Version source of truth** — one root version inherited by members, or one version per unit.
 3. **Versioning mode** — lockstep (all units share one version) or independent (per-unit versions, often driven by a release tool such as changesets). In a polyglot repository (e.g. a Rust core with npm bindings), assume lockstep across profiles unless the project documents otherwise.
-4. **Release tooling already in place** — a tool that owns version bumps and changelogs (see the profile file). When one exists, drive it instead of editing manifests by hand, and tell the user. The same tool owns tagging and publishing (release-please, semantic-release, Changesets, release-plz create tags and releases themselves): in that case Step 12 prints no tag command.
+4. **Release tooling already in place** — a tool that owns version bumps and changelogs (see the profile file). When one exists, identify it for the preview. Use it for authorized version edits in Step 6 and report what it changed. The same tool owns tagging and publishing (release-please, semantic-release, Changesets, release-plz create tags and releases themselves): in that case Step 12 prints no tag command.
 
 ### Step 4: Calculate New Version
 
@@ -56,9 +64,11 @@ Read the current version from the source of truth found in Step 3. Apply the sem
 
 Check the bump against the changes being released: a breaking change in the public API, a raised minimum toolchain/runtime version (see the version policy in `toolchain.md`), or a removed feature/export requires `major` (or `minor` below 1.0.0, where the minor position is the breaking one). If the `[Unreleased]` notes or the profile's API-compatibility gate disagree with the requested bump, say so.
 
-**Display the calculated version (per unit in independent mode) to the user and ask for confirmation before proceeding.**
+Report the calculated version for each affected unit. End a preview here. If the requested bump and the project policy conflict, resolve the version before editing.
 
-### Step 5: Create Release Branch
+### Step 5: Create Release Branch When Required
+
+If the release scope calls for a branch, follow the project’s branch and isolation rules. Otherwise continue in the current checkout. The following is the default for a clean checkout when the project permits a branch from the remote base.
 
 ```bash
 # Ensure working directory is clean
@@ -73,7 +83,7 @@ git checkout -b release/vX.Y.Z "origin/$DEFAULT_BRANCH"
 ```
 
 > [!WARNING]
-> If working directory has uncommitted changes, warn the user and ask whether to stash or commit them first.
+> Preserve uncommitted changes. Use the project’s approved isolation mechanism if available. Ask only if those changes make the requested branch operation unsafe and no authorized alternative is available.
 
 ### Step 6: Update Version in Manifests
 
@@ -146,7 +156,7 @@ Update any hardcoded version references found (excluding CHANGELOG.md which was 
 
 All must pass; if any fails, fix the issue before proceeding. For every detected profile:
 
-1. **Full check suite** from `toolchain.md` — format, lint, type/compile check, tests, doc gate. When the project's CI or `repository instructions in AGENTS.md` defines its own commands, run those exactly.
+1. **Full check suite** from `toolchain.md` — format, lint, type/compile check, tests, doc gate. When the project's CI or `AGENTS.md` defines its own commands, run those exactly.
 2. **Release build** — the profile's optimized/production build.
 3. **Package dry run** — the profile's publish dry run; inspect what would ship.
 4. **API compatibility** — the profile's breaking-change check against the last released version; it must agree with the bump type.
@@ -155,9 +165,9 @@ All must pass; if any fails, fix the issue before proceeding. For every detected
 > [!IMPORTANT]
 > Do not skip gates for patch releases. A gate that cannot run (tool not installed, no previous release) is reported in the summary, not silently dropped.
 
-### Step 11: Commit, Push, and Create PR
+### Step 11: Run the Authorized Git and GitHub Stages
 
-Stage all changed files and create a commit:
+For a local edit-only release or preview, skip this step. For an authorized commit, stage only the release changes and follow the project’s verification requirements:
 
 ```bash
 # Manifests and lockfiles listed in the profile's release mechanics, plus docs
@@ -167,13 +177,13 @@ git add <other_updated_files>
 git commit -m "release: prepare vX.Y.Z"
 ```
 
-Push the release branch to remote:
+For an authorized push or PR, synchronize with the base and run the required checks before pushing the release branch:
 
 ```bash
 git push -u origin release/vX.Y.Z
 ```
 
-Create a Pull Request using `gh`:
+If the request includes a PR, create it after the push:
 
 ```bash
 gh pr create --title "release: vX.Y.Z" --body "$(cat <<'EOF'
@@ -201,7 +211,7 @@ EOF
 
 ### Step 12: Summary
 
-After all steps complete, display a summary:
+Summarize the completed stages. Include a branch or PR only when it exists.
 
 ```
 Release vX.Y.Z

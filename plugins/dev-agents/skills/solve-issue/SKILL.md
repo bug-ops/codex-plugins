@@ -1,43 +1,43 @@
 ---
 name: solve-issue
-description: "Solve one GitHub issue or a group of issues in a single PR end-to-end: fetch the issues, create a branch in a worktree, launch the team-develop agents."
+description: "Implement one GitHub issue or an ordered group, using project worktree rules and team-develop. Use for a specified issue or a group selected by triage-and-solve."
 ---
 # Solve GitHub Issue
 
 Solve one GitHub issue, or a group of issues in a single PR, end-to-end using the team-develop agent workflow.
 
-**Issues**: $issues
+## Preflight
 
-The argument is one issue number or a list in the format `$triage-and-solve` produces: commas separate issues of one track in solve order (blockers first), semicolons separate tracks that parallel developers implement independently. A list without semicolons is a single track. Keep the order and the tracks through every step.
+Read the issue specification from the user's request or the calling workflow. In the `$triage-and-solve` format, commas separate issues within a track in solve order and semicolons separate tracks. A single number is one track. Trim whitespace and a leading `#` from issue numbers. Deduplicate issues across tracks, preserving the first occurrence, then drop empty tracks. Resolve bare numbers in the target repository and retain the repository identity for any issue URLs. If the issue specification or repository is ambiguous, resolve it from the request and repository context before continuing.
 
-## Preflight (collected automatically when this skill loads)
-
-- Current branch: !`git branch --show-current 2>/dev/null || echo not-a-git-repo`
-- Branching rules: !`test -f repository instructions in AGENTS.md && echo present || echo absent`
-- Commit rules: !`test -f repository instructions in AGENTS.md && echo present || echo absent`
+Identify the repository root and current branch with Git. Read applicable `AGENTS.md` files and any repository guidance they reference for branching, worktrees, commits, and checks. Missing optional guidance is normal. Establish which local and GitHub actions are in scope before making changes.
 
 ## Steps
 
-**1. Fetch issue data and assign**
+**1. Read and classify issues**
 
-use the `$github-issues` skill first: it covers the issue type and relation fields used below, statuses, artifacts, and the fallback for a `gh` that lacks them.
+Use the `$github-issues` skill for issue types, relations, statuses, artifacts, and CLI fallbacks. In track order, read each issue by URL or by number in the resolved repository.
 
-Split the argument into tracks on semicolons and each track into issues on commas, trim spaces and a leading `#`, and drop duplicates while keeping the first occurrence. For each number, in order:
+```bash
+gh issue view <issue> --json number,url,title,body,labels,milestone,state,comments,issueType,subIssues
+```
 
-Run: `gh issue view <number> --json number,title,body,labels,milestone,state,comments,issueType,subIssues`
-
-A closed issue is dropped with a warning, and a track left empty is dropped; if no open issue is left, stop and report. Assign every remaining issue to yourself:
-
-Run: `gh issue edit <number> --add-assignee @me`
-
-Where the repository has issue statuses, set each assigned issue to `In progress` (github-issues, Status): assignment alone leaves it at `Todo`.
+Drop closed issues and report which ones were dropped. Drop any tracks that become empty.
 
 Parse per issue:
 - `number`, `title`, `body`, `comments` → passed to team-develop (a spec too large for the issue body sits in the first comment, so the comment bodies travel with the issue); document artifacts of the issue (github-issues, Evidence) travel with it the same way
 - `labels`, `issueType` → a `bug`/`fix` label or the `Bug` issue type chooses the branch prefix (`fix/` vs `feat/`)
 - `milestone` → extract milestone number N for `feat/mN/` branch names (if present)
 
-For a group, detect **tracking parents**: an issue whose open sub-issues (`subIssues.nodes` with `state` `OPEN`) are all in the list. A tracking parent is closed by the PR but not implemented on its own.
+### Tracking parents
+
+An issue is tracking-only when its description and comments establish that it tracks open child work and has no independent implementation left. Leaf issues, issues with only closed children, and parents with independent work remain implementation candidates. Include a tracking-only issue in the PR's closure references when all three conditions hold:
+
+1. Its complete child list contains at least one open issue. If the relation count exceeds the returned nodes or completeness is otherwise uncertain, fetch all pages before classifying it. If you cannot verify completeness, leave tracking closure unconfirmed and report what is missing.
+2. Every open child is in the final selected group. Compare issue URLs or repository-qualified numbers so issues with the same number in different repositories remain distinct.
+3. The parent has no independent implementation left, as established by its description and comments.
+
+For a tracking-only issue whose open children are partly selected or unverified, solve the selected children and leave the parent open. Generate closure references from the final classification and the work the PR actually completes. Before choosing a branch, report and stop if the classified group has no implementation items.
 
 **2. Determine branch name**
 
@@ -48,21 +48,19 @@ Branch naming convention:
 
 Slug derivation: take the issue `title`, lowercase it, replace non-alphanumeric runs with `-`, trim leading/trailing dashes, truncate to 30 chars.
 
-For a group, derive the name from the first issue of the first track that is not a tracking parent; use `fix/` only when every issue is a bug by label or type, and `feat/m{N}/` only when every issue shares milestone N.
+Derive the default name from the first implementation issue in the first nonempty implementation track. Use `fix/` when every implementation issue is a bug by label or type, and `feat/m{N}/` when every implementation issue shares milestone N. Follow applicable repository conventions when provided.
 
-**Note**: If the preflight shows `repository instructions in AGENTS.md` as present, read it and follow those conventions instead of the defaults above. If `repository instructions in AGENTS.md` is present, read it for commit message format and issue filing rules.
+**3. Prepare the implementation workspace**
 
-**3. Sync the default branch**
+Check the host's worktree capabilities and the repository's requirements before running setup. If the repository requires `EnterWorktree`, use that exact tool. If the repository permits another host-managed worktree operation, use its documented inputs and result. Never use `git worktree add` directly. If the required operation is unavailable, report the blocked step, preserve the checkout, and continue independent read-only analysis.
 
-Run: `git fetch origin`, then `git symbolic-ref --short refs/remotes/origin/HEAD` → `{default}` (e.g. `origin/main`; when unset, `git remote show origin` names it on the `HEAD branch:` line).
+Resolve the requested or repository-defined base. The default is the up-to-date remote default branch. For an `origin` remote, fetch it and resolve `refs/remotes/origin/HEAD`. If the symbolic ref is unset, check the remote's reported default branch. Pass the verified base and branch name where the host operation supports them.
 
-**4. Create worktree**
+Wait for creation to succeed if it is asynchronous. Use the returned workspace root and verify the repository identity, branch, and starting revision there before editing. When the host leaves the current directory unchanged, run commands explicitly in the verified root. Treat unsuccessful or unverifiable setup as blocked. Where repository rules permit it and the user requested work in the current checkout, verify that checkout and base before using it.
 
-Use the `EnterWorktree` tool with:
-- `branch`: the branch name derived above
-- `base`: `{default}`
+**4. Record work started when authorized**
 
-This triggers the WorktreeCreate hook and switches the session cwd automatically. **Never** use `git worktree add` directly.
+Update GitHub only after preflight succeeds and implementation is starting. When assignment is in scope, use `gh issue edit <issue-url> --add-assignee @me` for the implementation issues being started. Where changing planning status is also in scope, use the status operation in `$github-issues` when the repository supports it. Leave tracking-only issues, failed preflights, and read-only runs untouched.
 
 **5. Run team-develop workflow**
 

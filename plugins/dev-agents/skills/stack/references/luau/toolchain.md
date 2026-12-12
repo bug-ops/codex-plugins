@@ -1,6 +1,6 @@
 # Luau Toolchain Profile
 
-Covers Luau on Roblox (Rojo projects), standalone Luau (Lune scripts and tools), and plain Lua 5.1–5.5 / LuaJIT. Three modes, decided by the markers in `stack/SKILL.md`:
+Covers Luau on Roblox (Rojo projects), standalone Luau (Lune scripts and tools), and plain Lua 5.1–5.5 / LuaJIT. Three modes, based on the project’s type-checker configuration:
 
 - **Roblox mode** — Rojo project files map the filesystem into the DataModel; the type checker needs the Roblox definitions and a sourcemap.
 - **Standalone Luau mode** — Lune or the `luau` CLI runs the code; no DataModel, no engine APIs except through `@lune/roblox`.
@@ -42,7 +42,7 @@ Prefer the project's scripts (`justfile`, `Makefile`, `scripts/*.luau` run with 
 | Outdated dependencies | `pesde outdated`; Wally has no command — compare `wally.lock` with the registry; `luarocks list --outdated` |
 | Dependency audit | N/A as a command: Wally, pesde, and LuaRocks have no advisory database. The audit is a manual review of lockfile diffs and package sources — procedure in `security.md` **Advisory audit** |
 
-**Full check suite** (run before handing off code; must match CI): format check, lint, type check (with a fresh sourcemap on Roblox), engine-independent tests, and the Rojo build. In-engine tests run when the project has the CI setup for them (an Open Cloud key in CI secrets); otherwise state in the handoff that they were not run. When the CI workflow runs other scripts, use those exactly.
+**Default final check suite** (use project or CI commands when defined): format check, lint, type check (with a fresh sourcemap on Roblox), engine-independent tests, and the Rojo build. In-engine tests run when the project has the CI setup for them (an Open Cloud key in CI secrets); otherwise state in the handoff that they were not run. When the CI workflow runs other scripts, use those exactly.
 
 ## Documentation Conventions
 
@@ -70,7 +70,7 @@ Luau and Lua form of the language-server rule in `stack/SKILL.md`. `.luau` and `
 
 ## Post-Quantum Cryptography
 
-Luau and Lua forms of the post-quantum rule in `stack/SKILL.md`. Versions are those of December 2026; check the current ones before you rely on them.
+Use this reference for in-scope cryptography work. Verify current support for the project’s actual runtime, dependencies and peers before recommending changes.
 
 - **Roblox mode**: the engine owns transport security (`HttpService`, replication, DataStores) and exposes no cryptographic settings, so experience code cannot choose algorithms. In scope are the services the project runs itself (a webhook proxy, an Open Cloud client, a backend), each under its own profile, and the endpoints the experience calls: prove them with the handshake checks in `stack/SKILL.md`. A public-key scheme written in Luau is a `PQC gap` by itself.
 - **Standalone Luau**: the Lune build fixes the TLS stack of `@lune/net`; check the release notes of the pinned Lune version and prove it with the same handshake checks.

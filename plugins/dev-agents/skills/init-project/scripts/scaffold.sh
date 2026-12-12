@@ -13,7 +13,7 @@ FORCE=false
 # --- Helpers ---
 
 in_dir() { if [[ "$1" == "." ]]; then printf '%s' "$2"; else printf '%s/%s' "$1" "$2"; fi; }
-cd_prefix() { if [[ "$1" != "." ]]; then printf 'cd %s && ' "$1"; fi; }
+cd_prefix() { if [[ "$1" != "." ]]; then printf 'cd %q && ' "./$1"; fi; }
 root_suffix() { if [[ "$1" != "." ]]; then printf ' (`%s/`)' "$1"; fi; }
 dir_label() { basename "$(cd "$(in_dir "$1" "$2")" && pwd)"; }
 json_flat() { tr '\n\r\t' '   ' < "$1"; }
@@ -127,8 +127,10 @@ fi
 if python_marker .; then
   PY_ROOTS+=(.)
 else
-  for f in */pyproject.toml; do
-    if [[ -f "$f" ]]; then PY_ROOTS+=("${f%/pyproject.toml}"); fi
+  for d in */; do
+    d=${d%/}
+    case "$d" in node_modules|target|dist|build) continue ;; esac
+    if python_marker "$d"; then PY_ROOTS+=("$d"); fi
   done
 fi
 
@@ -446,16 +448,16 @@ EOF
 
 # --- .gitignore ---
 
-if [[ -f ".gitignore" ]]; then
-  if ! grep -q '\.local/' .gitignore 2>/dev/null; then
-    printf '\n# Working directory (agent handoffs, specs, testing)\n.local/\n' >> .gitignore
-    echo "UPDATED: .gitignore (added .local/)"
-  else
-    echo "SKIP: .gitignore (already has .local/)"
-  fi
-else
-  printf '# Working directory (agent handoffs, specs, testing)\n.local/\n' > .gitignore
+if [[ ! -f .gitignore ]]; then
+  printf '# Working directory (agent handoffs, specs, testing)\n/.local/\n' > .gitignore
   echo "CREATED: .gitignore"
+elif awk '/^\/?\.local\/? *\r?$/ { ignored = 1 }
+          /^!\/?\.local\/? *\r?$/ { ignored = 0 }
+          END { exit !ignored }' .gitignore; then
+  echo "SKIP: .gitignore (already ignores root .local/)"
+else
+  printf '\n# Working directory (agent handoffs, specs, testing)\n/.local/\n' >> .gitignore
+  echo "UPDATED: .gitignore (added /.local/)"
 fi
 
 # --- Verify skill: Rust section ---
@@ -495,8 +497,15 @@ ${cdp}cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 ### Test
 
+Use the exact test command from project instructions or CI when defined, including its flags. If a required runner is missing, report the check as blocked. Use the following default when nextest is optional.
+
 \`\`\`bash
-${cdp}cargo nextest run --workspace --all-features || cargo test --workspace --all-features
+${cdp}cargo_commands=\$(cargo --list) &&
+  if printf '%s\n' "\$cargo_commands" | awk '\$1 == "nextest" { found = 1 } END { exit !found }'; then
+    cargo nextest run --workspace --all-features
+  else
+    cargo test --workspace --all-features
+  fi
 \`\`\`
 
 ### Run
@@ -892,14 +901,14 @@ else
 cat <<HEADER
 ---
 name: verify
-description: Build, run, and drive ${PROJECT_NAME} to verify a change end to end. Use when asked to verify a change, run the project, smoke-test a feature, or check that the project still works.
+description: Build and run this project to verify a change end to end. Use when asked to verify a change, run the project, smoke-test a feature, or check that the project still works.
 ---
 
 # Verify ${PROJECT_NAME}
 
 Stacks: ${STACKS}
 
-The handle is direct invocation of the built entry points (binaries, CLIs, servers); the evidence is stdout, stderr, exit codes, and logs. Update this file whenever a step below steers you wrong — it is the project's shared build/run/test recipe (live-tester and the bundled /verify skill both read it).
+This project-local skill records the build, test, and run commands for live verification. Invoke it as \`\$verify\` when needed. Update these commands when the project changes and use stdout, stderr, exit codes, and logs as evidence.
 
 ## Before a commit
 

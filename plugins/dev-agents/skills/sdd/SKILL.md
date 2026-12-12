@@ -10,8 +10,7 @@ proportional to the quality of the specification.**
 
 ## Formatting
 
-All SDD artifacts use Obsidian-flavored Markdown. Read the `obsidian-zettelkasten`
-skill references for syntax and formatting rules before writing any artifact.
+Use Markdown and preserve the repository’s existing format. Load `$obsidian-zettelkasten` for a requested vault or when the target documents use Obsidian conventions.
 
 ## How to Use
 
@@ -30,10 +29,10 @@ Determine the phase and feature description or path from the user's prompt. If t
 
 You are an **interactive dialog partner**, not a template filler.
 
-1. Ask focused questions to understand intent
+1. Ask about unresolved decisions that materially affect the requested output
 2. Build the spec incrementally, section by section
 3. Surface edge cases and unstated assumptions
-4. Get confirmation before moving to the next phase
+4. Run the requested phases. For an unrequested phase, offer it only when it helps the user
 5. Mark anything unclear with `[NEEDS CLARIFICATION: ...]`
 6. Follow the language policy below
 
@@ -65,8 +64,7 @@ All spec artifacts live under `.local/specs/` (the spec root) unless the caller 
     └── ...
 ```
 
-Templates are embedded in this skill (see **Templates** section below).
-Read the relevant template before generating any artifact.
+Each phase links to its template. Read the templates only for the requested artifacts.
 
 ---
 
@@ -82,7 +80,7 @@ specs/<capability>/
     └── archive/<YYYY-MM-DD>-<change-slug>.md  (merged deltas)
 ```
 
-A delta has `## ADDED`, `## MODIFIED` (old and new text), and `## REMOVED` sections keyed by requirement id, plus `## Deviations` for the deviations approved during implementation. At spec sync (team-develop Step 8.5) apply the delta to `spec.md`, move it to `changes/archive/`, and mark the completed tasks in `tasks.md`. Both land in the change's PR, so the merge updates the source of truth and the archive together.
+A delta has `## ADDED`, `## MODIFIED` (old and new text), and `## REMOVED` sections keyed by requirement id, plus `## Deviations` for the deviations approved during implementation. At spec sync (team-develop integration) apply the delta to `spec.md`, move it to `changes/archive/`, and mark the completed tasks in `tasks.md`. Both land in the change's PR, so the merge updates the source of truth and the archive together.
 
 ---
 
@@ -94,11 +92,11 @@ Bootstrap SDD in the current project.
 2. Create `.local/specs/` directory.
 3. Scan the project to detect language, framework, test framework, patterns.
 4. Guide the user through creating `.local/specs/constitution.md`:
-   - Use the **Constitution Template** below for structure
+   - Use the [Constitution template](references/constitution-template.md) for structure
    - Pre-fill with detected values
    - Ask the user to confirm and customize each section
-5. Create `.local/specs/MOC-specs.md` using the **MOC Template** below.
-6. Report what was created. Suggest: "Run `/sdd specify <description>` to create
+5. Create `.local/specs/MOC-specs.md` using the [MOC template](references/moc-template.md).
+6. Report what was created. Suggest: "Run `$sdd specify <description>` to create
    your first spec."
 
 ---
@@ -110,8 +108,8 @@ Create a feature specification. Focus on WHAT and WHY — no implementation.
 **Steps:**
 
 1. Read `.local/specs/constitution.md` if it exists.
-2. Use the **Spec Template** below for structure.
-3. Ask clarifying questions before writing anything: rank the gaps by impact × uncertainty across scope boundaries, data and state, error behaviour, NFR targets, integrations, and acceptance, then ask at most four, one at a time, each multiple choice with a recommended option.
+2. Use the [Spec template](references/spec-template.md) for structure.
+3. Use known requirements and mark open decisions. Ask focused questions if a gap materially changes the spec.
 4. Determine the next feature number by scanning `.local/specs/` directories.
 5. Build the spec through interactive dialog. Cover:
    - User stories (AS A... I WANT... SO THAT...)
@@ -128,7 +126,7 @@ Create a feature specification. Focus on WHAT and WHY — no implementation.
 7. Save to `.local/specs/<NNN>-<feature-name>/spec.md`
 8. Add entry to `.local/specs/MOC-specs.md` under the appropriate section.
 9. Run the quality checklist (see below).
-10. Suggest: "Ready for `/sdd plan` to create the technical plan?"
+10. Suggest: "Ready for `$sdd plan` to create the technical plan?"
 
 ---
 
@@ -140,7 +138,7 @@ Create a technical plan. Focus on HOW.
 
 1. Read the feature's `spec.md`. If no feature specified, use the most recent.
 2. Read `.local/specs/constitution.md` if it exists.
-3. Use the **Plan Template** below for structure.
+3. Use the [Plan template](references/plan-template.md) for structure.
 4. Verify no unresolved `[NEEDS CLARIFICATION]` markers. Resolve with user first (non-interactive runs: carry them into Risks / Open Questions instead).
 5. Scan the codebase to understand existing architecture, stack, and patterns.
 6. Discuss key technical decisions with the user:
@@ -149,7 +147,7 @@ Create a technical plan. Focus on HOW.
    - API design (if applicable)
    - Testing strategy
 7. Save to `.local/specs/<feature>/plan.md`
-8. Suggest: "Ready for `/sdd tasks` to break this into implementation tasks?"
+8. Suggest: "Ready for `$sdd tasks` to break this into implementation tasks?"
 
 ---
 
@@ -161,7 +159,7 @@ Break the plan into discrete implementation tasks.
 
 1. Read both `spec.md` and `plan.md` for the feature.
 2. Read `.local/specs/constitution.md` if it exists.
-3. Use the **Tasks Template** below for structure.
+3. Use the [Tasks template](references/tasks-template.md) for structure.
 4. Create ordered tasks. Each task must be:
    - **Small** — one logical unit, roughly one agent session
    - **Testable** — acceptance criteria as checkboxes
@@ -183,9 +181,7 @@ Break the plan into discrete implementation tasks.
    ```
 
 5. Include T000 for scaffolding/setup if needed.
-6. Present tasks for review. Ask:
-   - "Does the ordering make sense?"
-   - "Any tasks too large to split?"
+6. Check ordering and task size against the plan. Highlight any decisions that need review.
 7. Save to `.local/specs/<feature>/tasks.md`
 8. Update the feature entry in `.local/specs/MOC-specs.md` to show tasks are ready.
 9. Suggest: "Spec complete. Start implementing with:
@@ -281,486 +277,3 @@ Every spec must define agent boundaries:
 ```
 
 Ask: "Are there things the agent should absolutely never touch?"
-
----
-
-## Templates
-
-### MOC Template
-
-```markdown
----
-aliases:
-  - Specifications Index
-  - Specs Overview
-tags:
-  - moc
-  - sdd
-created: YYYY-MM-DD
-status: moc
----
-
-# Specifications
-
-> [!abstract]
-> Map of Content for all project specifications. Each entry links to
-> a feature spec with its current phase and status.
-
-## Active Specs
-
-| ID | Feature | Phase | Status |
-|----|---------|-------|--------|
-| 001 | [[001-feature-name/spec\|Feature Name]] | specify | draft |
-
-## Completed Specs
-
-(none yet)
-
-## Project Foundation
-
-- [[constitution]] — non-negotiable project principles
-```
-
----
-
-### Constitution Template
-
-```markdown
----
-aliases:
-  - Project Principles
-tags:
-  - sdd
-  - constitution
-created: YYYY-MM-DD
-status: permanent
----
-
-# Project Constitution
-
-> [!important]
-> Non-negotiable principles governing ALL development in this project.
-> Every specification, plan, and task MUST comply with this document.
-> Update this file only through explicit team decision.
-
-## I. Architecture
-
-[Define your architectural patterns and constraints]
-
-- Example: "Modular monolith with clear module boundaries"
-- Example: "All modules communicate through public API only, no direct DB access"
-
-## II. Technology Stack
-
-[Lock down the core stack to prevent drift]
-
-- Language: [e.g., Rust 1.80+]
-- Framework: [e.g., Axum]
-- Database: [e.g., PostgreSQL 16]
-- Additional: [libraries, tools]
-
-## III. Testing (NON-NEGOTIABLE)
-
-[Define minimum testing standards]
-
-- All features must have tests that pass before merge
-- Prefer integration tests with real dependencies over mocks
-- Coverage target: [e.g., > 80% for new code]
-- Framework: [e.g., cargo test + nextest]
-
-## IV. Code Style
-
-[Reference existing conventions or define them]
-
-- Follow existing patterns in the codebase
-- [e.g., No unwrap() in production code — use proper error handling]
-- [e.g., All public APIs must have doc comments]
-
-## V. Security
-
-- Never commit secrets, keys, or credentials
-- All user input must be validated and sanitized
-- [Additional security requirements]
-
-## VI. Performance
-
-- [e.g., API endpoints must respond within 200ms at p95]
-- [e.g., Memory usage must stay under X for the main process]
-
-## VII. Simplicity
-
-- Prefer standard library and framework features over third-party alternatives
-- New dependencies require justification
-- Maximum [N] external dependencies per module
-
-## VIII. Git Workflow
-
-- Branch naming: [e.g., feat/<NNN>-<name>, fix/<NNN>-<name>]
-- Commit messages: [e.g., conventional commits]
-- One logical change per commit
-```
-
----
-
-### Spec Template
-
-```markdown
----
-aliases:
-  - [Feature short name or acronym]
-tags:
-  - sdd
-  - spec
-  - [domain-tag]
-created: YYYY-MM-DD
-status: draft
-related:
-  - "[[constitution]]"
----
-
-# Feature: [Name]
-
-> [!info] Metadata
-> **Author**: [name]
-> **Branch**: [branch-name]
-
-## 1. Overview
-
-### Problem Statement
-[What problem does this solve? Why does it matter?]
-
-### Goal
-[One sentence: what will be true when this is done?]
-
-### Out of Scope
-[Explicitly list what this feature does NOT include]
-
-## 2. User Stories
-
-### US-001: [Title]
-AS A [role]
-I WANT [capability]
-SO THAT [benefit]
-
-**Acceptance criteria:**
-```
-GIVEN [precondition]
-WHEN [action]
-THEN [expected result]
-```
-
-### US-002: [Title]
-...
-
-## 3. Functional Requirements
-
-Use EARS notation. One heading per requirement, so `[[spec#FR-NNN]]` links resolve. When an SRS exists, reuse its FR-NNN IDs unchanged.
-
-### FR-001
-
-WHEN [condition] THE SYSTEM SHALL [behavior]
-
-**Priority**: must
-
-### FR-002
-
-...
-
-**Priority**: should
-
-## 4. Non-Functional Requirements
-
-Use `NFR-{CAT}-NNN` IDs (PERF, SEC, USE, REL, COM, MNT, POR), one heading per requirement. When an NFR document exists, reuse its IDs unchanged.
-
-### NFR-PERF-001
-
-[e.g., Response time < 200ms at p95]
-
-### NFR-SEC-001
-
-[e.g., All inputs sanitized, auth required]
-
-### NFR-USE-001
-
-[e.g., WCAG 2.1 AA compliance]
-
-## 5. Data Model
-
-[Entity descriptions. Key attributes and relationships. No implementation details — describe WHAT data exists, not HOW it's stored.]
-
-| Entity | Description | Key Attributes |
-|--------|-------------|----------------|
-| [Name] | [What it represents] | [Important fields] |
-
-## 6. Edge Cases and Error Handling
-
-| Scenario | Expected Behavior |
-|----------|-------------------|
-| [Input is empty] | [System responds with...] |
-| [Concurrent access] | [System handles by...] |
-| [External service unavailable] | [System degrades to...] |
-
-## 7. Success Criteria
-
-Measurable metrics that prove the feature works:
-
-| ID | Metric | Target |
-|----|--------|--------|
-| SC-001 | [e.g., Task completion rate] | [e.g., > 95%] |
-| SC-002 | [e.g., Error rate] | [e.g., < 0.1%] |
-
-## 8. Agent Boundaries
-
-### Always (without asking)
-- [e.g., Run tests after changes]
-- [e.g., Follow existing code patterns]
-
-### Ask First
-- [e.g., Adding new dependencies]
-- [e.g., Changing public API]
-
-### Never
-- [e.g., Commit secrets]
-- [e.g., Modify unrelated code]
-
-## 9. Open Questions
-
-- [NEEDS CLARIFICATION: ...]
-
-## 10. See Also
-
-- [[constitution]] — project principles
-- [[MOC-specs]] — all specifications
-- [Links to related specs, docs, designs, discussions]
-```
-
----
-
-### Plan Template
-
-```markdown
----
-aliases:
-  - [Feature Name] Plan
-tags:
-  - sdd
-  - plan
-  - [domain-tag]
-created: YYYY-MM-DD
-status: draft
-related:
-  - "[[spec]]"
-  - "[[constitution]]"
----
-
-# Technical Plan: [Feature Name]
-
-> [!info] References
-> **Spec**: [[spec]]
-
-## 1. Architecture
-
-### Approach
-[High-level description of the technical approach. Why this approach over alternatives?]
-
-### Component Diagram
-
-```mermaid
-graph TD
-    A[Component A] --> B[Component B]
-    B --> C[Component C]
-```
-
-### Key Design Decisions
-
-| Decision | Choice | Rationale | Alternatives Considered |
-|----------|--------|-----------|------------------------|
-| [e.g., Storage] | [e.g., PostgreSQL] | [why] | [what else was considered] |
-
-## 2. Project Structure
-
-```
-[Show where new/modified files will live in the project tree]
-src/
-├── new-module/
-│   ├── ...
-```
-
-## 3. Data Model
-
-[Concrete schema, types, or interfaces — now we define HOW]
-
-```
-[Code block with types/schema in the project's language]
-```
-
-### Migrations
-[Database changes needed, if any]
-
-## 4. API Design
-
-[If applicable — endpoints, signatures, message formats]
-
-| Method | Path | Description | Request | Response |
-|--------|------|-------------|---------|----------|
-| POST | /api/... | ... | `{...}` | `{...}` |
-
-## 5. Integration Points
-
-| System | Direction | Protocol | Notes |
-|--------|-----------|----------|-------|
-| [e.g., Auth service] | outbound | [e.g., gRPC] | [details] |
-
-## 6. Security
-
-- Authentication: [approach]
-- Authorization: [approach]
-- Input validation: [approach]
-- Sensitive data: [how handled]
-
-## 7. Testing Strategy
-
-| Level | Framework | What to Test | Coverage Target |
-|-------|-----------|-------------|-----------------|
-| Unit | [e.g., pytest] | Business logic | [e.g., > 80%] |
-| Integration | [e.g., testcontainers] | API + DB | Key paths |
-| Contract | [e.g., pact] | Service boundaries | All endpoints |
-
-## 8. Performance Considerations
-
-- Expected load: [e.g., 100 req/s]
-- Bottlenecks: [identified risks]
-- Optimization plan: [if needed]
-
-## 9. Rollout Plan
-
-[How will this be deployed? Feature flags? Phased rollout?]
-
-## 10. Constitution Compliance
-
-[If [[constitution]] exists, confirm compliance with each principle]
-
-| Principle | Status | Notes |
-|-----------|--------|-------|
-| [e.g., Test coverage > 80%] | Compliant | [details] |
-
-## 11. Risks and Mitigations
-
-| Risk | Impact | Probability | Mitigation |
-|------|--------|-------------|------------|
-| [risk] | high/med/low | high/med/low | [plan] |
-
-## 12. Contracts
-
-One entry per new public function or endpoint; the testing engineer derives acceptance and property tests from it.
-
-| Item | Preconditions | Postconditions | Undefined behaviour |
-|------|---------------|----------------|---------------------|
-| [function or endpoint] | [what callers must guarantee] | [what holds after success and after each error] | [inputs or states with no defined result] |
-
-## See Also
-
-- [[spec]] — feature specification
-- [[tasks]] — implementation tasks (after this phase)
-- [[MOC-specs]] — all specifications
-```
-
----
-
-### Tasks Template
-
-```markdown
----
-aliases:
-  - [Feature Name] Tasks
-tags:
-  - sdd
-  - tasks
-  - [domain-tag]
-created: YYYY-MM-DD
-status: draft
-related:
-  - "[[spec]]"
-  - "[[plan]]"
----
-
-# Implementation Tasks: [Feature Name]
-
-> [!info] References
-> **Spec**: [[spec]]
-> **Plan**: [[plan]]
-> **Total tasks**: [N]
-
-## Progress
-
-- [ ] T000: Project scaffolding
-- [ ] T001: ...
-- [ ] T002: ...
-
----
-
-## Dependency Graph
-
-```mermaid
-graph TD
-    T000[T000: scaffolding] --> T001[T001: data model]
-    T001 --> T002[T002: core logic]
-    T001 --> T003[T003: API layer]
-    T003 --> T004[T004: integration tests]
-    T000 --> T005[T005: UI components]
-    T005 --> T006[T006: E2E tests]
-```
-
----
-
-### T000: Project Scaffolding
-
-**Context**: Set up the foundation — directories, configs, dependencies — so
-subsequent tasks can focus on logic.
-**Spec reference**: N/A (infrastructure)
-**Acceptance criteria**:
-- [ ] Directory structure created per [[plan]]
-- [ ] Dependencies added (if any)
-- [ ] Config files updated
-- [ ] Project builds and existing tests pass
-**Dependencies**: none
-**Files**: [list]
-**Complexity**: low
-
----
-
-### T001: [Title]
-
-**Context**: [Why this task exists, what it enables for later tasks]
-**Spec reference**: [[spec#FR-NNN]], [[spec#US-NNN]]
-**Acceptance criteria**:
-- [ ] [Testable criterion derived from spec]
-- [ ] [Testable criterion]
-- [ ] Tests written and passing
-**Dependencies**: T000
-**Files**: [specific paths]
-**Complexity**: low | medium | high
-
----
-
-[Continue for all tasks...]
-
----
-
-## Implementation Notes
-
-### Order of execution
-[Any notes about optimal task ordering, parallelization opportunities]
-
-### Common patterns
-[Reference existing code patterns the agent should follow]
-
-### Gotchas
-[Known pitfalls, things the agent should watch out for]
-
-## See Also
-
-- [[spec]] — feature specification
-- [[plan]] — technical plan
-- [[MOC-specs]] — all specifications
-```

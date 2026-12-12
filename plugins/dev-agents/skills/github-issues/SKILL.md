@@ -1,10 +1,12 @@
 ---
 name: github-issues
-description: "GitHub issue mechanics for dev-agents: detects what the repository and the installed gh support (issue types, statuses, fields, relation flags), files an issue with its type, priority label, and real parent and blocked-by relations in one call, searches for duplicates, moves statuses, closes as duplicate or not planned, and attaches evidence as images or issue artifacts. Agents and orchestration skills load it before they create, edit, link, or close a GitHub issue; it is not meant to be invoked by users."
+description: "Read GitHub issue metadata and apply authorized issue changes using repository conventions."
 ---
 # GitHub Issues
 
-Mechanics of GitHub issues through `gh`. What to file, its priority, and the body template come from the caller: `repository instructions in AGENTS.md`, the audit or testing protocol, or the agent's own filing section. This skill decides only how the issue is expressed on GitHub.
+Mechanics of GitHub issues through `gh`. What to file, its priority, and the body template come from the caller: `AGENTS.md`, the audit or testing protocol, or the agent's own filing section. This skill decides only how the issue is expressed on GitHub.
+
+Issue mechanics do not grant authorization. The caller defines which remote actions are in scope and who performs them. A delegated agent returns recommendations unless assigned a specific authorized action. Follow the [issue-management ownership rule](../continuous-improvement/references/issue-management.md#ownership-and-authorization) and [security disclosure rule](../continuous-improvement/references/issue-management.md#security-findings).
 
 ## 1. Capabilities
 
@@ -52,7 +54,7 @@ The hybrid pass ranks by meaning and returns one page; many repositories are not
 | closed as completed, the symptom is back | new issue, linked to the old one with a relates-to relation (section 4) |
 | closed as not planned or duplicate | no new issue unless the evidence changes the decision; then comment on the closed one |
 
-Two open issues describing one problem: move the unique evidence into the older one, then `gh issue close <newer> --duplicate-of <older>`. Close as duplicate only an issue you filed in this session or one the caller's protocol tells you to close; otherwise comment on both and report.
+Two open issues describing one problem: move the unique evidence into the older one, then `gh issue close <newer> --duplicate-of <older>`. Close as duplicate only an issue you filed in this session or one the caller's protocol tells you to close; otherwise report the duplicate candidates. Comment only within the authorized scope.
 
 ## 3. Filing
 
@@ -79,7 +81,7 @@ gh issue create \
 
 A repository may define its own types. Pick the enabled type whose name and description fit best, and prefer a specific one (`Epic` for a tracking parent, `Security`, `Research`) over the three defaults. No fitting type: omit `--type`.
 
-**Labels.** The type is added to the labels, not instead of them. The literal `P0`-`P4` label and the category label (`bug`, `enhancement`, `research`, ...) stay, set at creation: triage and searches read them, and they work in repositories without types.
+**Labels.** The type is added to the labels, not instead of them. Add the existing labels that fit the repository’s priority and category conventions. Create a label only when authorized.
 
 **Fields.** Where the Capabilities query lists fields, see [Issue Fields](../github-issues/references/fields.md). The priority label stays the priority of record.
 

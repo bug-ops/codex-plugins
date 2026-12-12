@@ -15,12 +15,9 @@ Unit and integration tests run in CI automatically and verify isolated code path
 
 ## Cycle Start
 
-Before any testing, in this order:
-
-1. Sync with the remote per [Phase 1: Sync](../SKILL.md#phase-1-sync): fetch, fast-forward only when on the default branch, never merge it into another branch.
-2. Read the new commits and the files they touched to scope what changed.
-3. Add an `Untested` row to `coverage-status.md` for every new feature that has no row yet.
-4. Compare `git rev-parse HEAD` with the HEAD recorded in the last handoff or journal (`head:` frontmatter). Equal HEADs mean the session runs in unchanged-HEAD mode.
+1. Inspect the current checkout per [Before testing](../SKILL.md#before-testing). Record `git rev-parse HEAD` as `revision` and use `git status --porcelain` to identify relevant local changes. Compare staged, unstaged, and untracked paths with the requested scope. Preserve branch, HEAD, index, and edits. Sync only when the user requests it.
+2. Check the committed changes since the previous journal plus relevant changes in the working tree. Identify new or changed features for the coverage table.
+3. Compare the recorded `revision` with the previous journal. Read legacy `head` only when `revision` is absent. Use unchanged-HEAD mode when the revisions match and both audited working trees were clean. Missing or dirty working-tree records are insufficient to establish an unchanged scope.
 
 ## Unchanged HEAD
 
@@ -79,16 +76,16 @@ Legacy layout: if the project has `coverage.md` or a chronological `journal.md`,
 
 ## Journal
 
-Every session records its findings (issue and spec together), positive results, and HEAD in one journal file:
+Record confirmed findings, positive results, the `revision` and whether relevant local changes were present (`working_tree: clean` or `working_tree: dirty`). Keep sensitive evidence out of shared journals.
 
-- **Inside a CI cycle** (the prompt carries `Cycle mode:`) — the orchestrator is the only writer of `{journal-path}` (`.local/testing/journal/ci-NNN.md`). Report findings, positive results, and covered modules in the handoff; do not write or create a journal.
-- **Standalone** (no `Cycle mode:` in the prompt) — create the next `journal/ci-NNN.md` yourself (numbering below) with frontmatter `head: <git rev-parse HEAD>` and `mode: standalone`, then append to it.
+- **Inside a cycle** — the caller names the artifact directory, journal path and owner in the assignment. The parent owns the journal and other shared records, even when performing all work sequentially. Workers return findings, positive results and proposed coverage updates. A delegated task with no journal assignment returns the result without creating a standalone journal.
+- **Standalone** — create the next `journal/ci-NNN.md` under the agreed artifact directory. Record `revision`, `working_tree`, and `mode: standalone` in the frontmatter.
 
 ## Artifact Location
 
-Write `.local/testing/` artifacts (playbooks, coverage status, journal, process notes, debug logs, helper scripts) under the **main repository root**, even when running from a git worktree. They are shared project knowledge and must not live inside a disposable worktree. Handoffs stay in the current directory's `.local/handoff/`.
+Use the caller's agreed directory. For standalone work, default to `.local/testing/` in the checkout being tested. Do not infer permission to use a different checkout from the Git metadata. Keep optional durable handoffs in the project location defined by `$agent-handoff`. Only update a shared file when you own it.
 
-When `journal/` grows unwieldy, move old `ci-NNN.md` files to `journal/archive/`; never delete them. Numbering counts both directories: the next number is the highest `ci-NNN` across `journal/` and `journal/archive/`, plus one.
+When `journal/` grows unwieldy, move old `ci-NNN.md` files to `journal/archive/`. The next number is the highest `ci-NNN` across both directories, plus one.
 
 ## Project Discovery
 
@@ -143,7 +140,7 @@ If the project supports multiple interfaces (CLI, TUI, web, API, bots, channels)
   - Output rendered differently (truncation, formatting, missing fields)
   - State changes in one interface not reflected in another
   - Config option respected in one interface but ignored in another
-- File issues when behavior diverges across interfaces
+- Report divergences across interfaces as findings
 
 The profile lists language-specific interface pairs worth comparing.
 
@@ -171,7 +168,7 @@ After every session, evaluate the testing process as well as the product:
 2. A technique that proved effective becomes a playbook in `.local/testing/playbooks/`.
 3. A technique that failed or added no value is documented in `process-notes.md` with the reason, then dropped.
 4. Every bug gets its minimal reproduction in `.local/testing/regressions.md`; re-run the file after significant changes.
-5. The same category of bug three or more times calls for a structural fix or an automated regression test; file an issue proposing it (inside a CI cycle the orchestrator files it).
+5. The same category of bug three or more times calls for a structural fix or an automated regression test; propose a follow-up. File only within the authorized scope.
 6. Improvements that need code changes (better diagnostics, test hooks, fixtures) are filed with the `testing-infra` label (inside a CI cycle, report them under Follow-ups). Helper scripts and fixtures needed for live testing are written directly in `.local/testing/`.
 7. Prune outdated entries in `process-notes.md` and `regressions.md` periodically.
 
