@@ -22,6 +22,7 @@ All notable changes to this plugin are documented here.
 
 - Keep sensitive findings private and require external actions to stay within the requested scope.
 - Preserve the audited checkout and give each cycle one journal owner.
+- Route each continuous improvement workstream to its configured Dev Agents role and reuse its specialist protocol for fallback.
 - Align role handoff lookup and separate completion status from review verdict.
 - Read repository instructions directly during issue preflight and handle tracking parents and relation edits explicitly.
 - Fix scaffold invocation, nested project discovery, path quoting, ignore handling and Rust test exit status.
