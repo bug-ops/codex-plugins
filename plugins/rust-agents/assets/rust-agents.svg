@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Rust Agents">
-  <rect width="128" height="128" rx="24" fill="#1F2937"/>
-  <circle cx="64" cy="64" r="34" fill="#CE422B"/>
-  <path d="M64 38l8 8 11 2 3 10 8 8-8 8-3 10-11 2-8 8-8-8-11-2-3-10-8-8 8-8 3-10 11-2 8-8z" fill="none" stroke="#F9FAFB" stroke-width="6" stroke-linejoin="round"/>
-  <circle cx="64" cy="64" r="10" fill="#F9FAFB"/>
-</svg>

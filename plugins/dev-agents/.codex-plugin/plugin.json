@@ -1,0 +1,49 @@
+{
+  "name": "dev-agents",
+  "version": "0.1.0",
+  "description": "Language-neutral developer agents and workflow skills for Codex, with extensible language and toolchain profiles.",
+  "author": {
+    "name": "bug-ops",
+    "url": "https://github.com/bug-ops"
+  },
+  "homepage": "https://github.com/bug-ops/codex-plugins/tree/main/plugins/dev-agents",
+  "repository": "https://github.com/bug-ops/codex-plugins",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "codex",
+    "skills",
+    "developer-workflows",
+    "stack-profiles",
+    "lsp",
+    "readme",
+    "mdbook",
+    "yaml",
+    "release",
+    "spec-driven-development"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Dev Agents",
+    "shortDescription": "Language-neutral developer workflows for Codex",
+    "longDescription": "Use reusable software engineering roles and workflow skills with extensible language profiles, including Rust, TypeScript, Python, and Luau.",
+    "developerName": "bug-ops",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/bug-ops/codex-plugins/tree/main/plugins/dev-agents",
+    "privacyPolicyURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
+    "termsOfServiceURL": "https://github.com/bug-ops/codex-plugins/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Plan and implement a feature using the project's language and toolchain",
+      "Review this change with the appropriate developer agents",
+      "Prepare a release for this project"
+    ],
+    "brandColor": "#4056A1",
+    "composerIcon": "./assets/dev-agents.svg",
+    "logo": "./assets/dev-agents.svg",
+    "screenshots": []
+  }
+}

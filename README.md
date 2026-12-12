@@ -1,42 +1,46 @@
 # Codex plugins
 
-[![License](https://img.shields.io/badge/license-MIT-green)](plugins/rust-agents/.codex-plugin/plugin.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](plugins/dev-agents/.codex-plugin/plugin.json)
 [![Repository](https://img.shields.io/badge/repository-bug--ops%2Fcodex--plugins-blue)](https://github.com/bug-ops/codex-plugins)
 
-Codex plugin monorepo for portable developer workflows, starting with a Rust-focused plugin bundle.
+Codex plugin monorepo for reusable developer workflows and project-scoped custom agents.
 
 ## Available plugins
 
-The repository currently ships one installable plugin:
-
 | Plugin | Path | Purpose |
 |--------|------|---------|
-| `rust-agents` | `plugins/rust-agents` | Portable Rust workflows plus Rust specialist agents for architecture, implementation, review, debugging, and orchestration |
+| `dev-agents` | `plugins/dev-agents` | Language-neutral engineering roles and workflow skills with extensible stack profiles |
 
-See [the Rust Agents plugin README](plugins/rust-agents/README.md) for installation and usage details.
+See [the Dev Agents plugin README](plugins/dev-agents/README.md) for installation, skills, agents, and profile details.
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
 | `.agents/plugins/marketplace.json` | Local marketplace definition for Codex |
-| `plugins/rust-agents/.codex-plugin/plugin.json` | Plugin manifest consumed by Codex |
-| `plugins/rust-agents/agents/` | Rust specialist agent instructions shipped with the plugin |
-| `plugins/rust-agents/skills-portable/` | Self-contained skill bundle shipped with the plugin |
+| `plugins/dev-agents/.codex-plugin/plugin.json` | Plugin manifest consumed by Codex |
+| `.codex/agents/` | Native repository-scoped Codex custom agents |
+| `plugins/dev-agents/skills/` | Skills shipped with the plugin |
 
 ## Use the local marketplace
 
 1. Clone the repository.
 2. Open Codex on the repository root.
 3. Trust the project when prompted.
-4. Install `rust-agents` from the `bug-ops Codex` marketplace entry.
+4. Install `dev-agents` from the `bug-ops Codex` marketplace entry.
 
 > [!NOTE]
-> The marketplace currently exposes a local source path, so installation is intended for local development and testing workflows.
+> The marketplace currently exposes a local source path for development and testing workflows.
+
+Installing `dev-agents` provides its skills. The custom agents are project-scoped definitions discovered from `.codex/agents/` when Codex opens this repository; they are not installed by the plugin alone.
+
+## Extending language support
+
+General roles and workflow skills are language-neutral. Stack-specific references live under `plugins/dev-agents/skills/stack/references/`; add a profile there and update the `stack` skill's detection and role map to extend support.
 
 ## Development
 
-This repository only contains Codex plugin assets and supporting metadata. Plugin-specific documentation and release notes live with each plugin package.
+Plugin-specific documentation and release notes live with each package. Update the package manifest, skill copies, relevant custom agents, and changelog together when behavior changes.
 
 ## License
 
