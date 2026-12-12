@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "rust-agents",
+      "name": "dev-agents",
       "source": {
         "source": "local",
-        "path": "./plugins/rust-agents"
+        "path": "./plugins/dev-agents"
       },
       "policy": {
         "installation": "AVAILABLE",

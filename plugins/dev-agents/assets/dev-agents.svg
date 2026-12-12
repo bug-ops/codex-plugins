@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Dev Agents</title>
+  <rect width="128" height="128" rx="28" fill="#4056A1"/>
+  <g fill="none" stroke="#E7ECFF" stroke-linecap="round" stroke-width="7">
+    <path d="M64 64 34 34M64 64 94 34M64 64 34 94M64 64 94 94"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="64" cy="64" r="16"/>
+    <circle cx="34" cy="34" r="10"/>
+    <circle cx="94" cy="34" r="10"/>
+    <circle cx="34" cy="94" r="10"/>
+    <circle cx="94" cy="94" r="10"/>
+  </g>
+</svg>
